@@ -54,6 +54,51 @@ export function writtenRouteAction(route, session, knownQuestions) {
   return { kind: session ? 'confirm' : 'start', id };
 }
 
+// Most questions have one answer. A question may list several accepted
+// answers in `accept` (for example 2026-03-Q23: [1, 3]); `answer` then holds
+// the first of them so older code paths still see a single number.
+export function writtenAcceptedAnswers(question) {
+  const list = Array.isArray(question?.accept) && question.accept.length ? question.accept : [question?.answer];
+  return list.filter((value) => Number.isInteger(value) && value >= 1 && value <= 4);
+}
+
+export function isWrittenCorrect(question, choice) {
+  return Number.isInteger(choice) && writtenAcceptedAnswers(question).includes(choice);
+}
+
+export function writtenAnswerLabel(question) {
+  return writtenAcceptedAnswers(question).join('·');
+}
+
+// 2027 출제 기준 표시(scope-2027.json). 협회 2025-01-13 공지로 2025-08-01부터
+// Windows 문항은 Windows Server 2022 기준이다. 과년도 문항 중 기준 밖이 된 것은
+// 'exclude', 옛 버전 표기지만 정답이 그대로인 것은 'mark'로 둔다. 목록에 없으면 ok.
+export const WRITTEN_SCOPE_MODES = ['current', 'all', 'mark', 'exclude'];
+
+export function writtenScopeOf(scope, id) {
+  const item = scope?.items?.[id];
+  if (!item || (item.status !== 'exclude' && item.status !== 'mark')) return null;
+  return {
+    status: item.status,
+    note: typeof item.note === 'string' ? item.note : '',
+    source: typeof item.source === 'string' && /^https:\/\//.test(item.source) ? item.source : '',
+  };
+}
+
+// current: 기준 밖 문항만 숨김(기본값) · all: 모두 · mark/exclude: 해당 표시 문항만
+export function inWrittenScope(scope, id, mode = 'current') {
+  const status = writtenScopeOf(scope, id)?.status ?? 'ok';
+  if (mode === 'all') return true;
+  if (mode === 'mark' || mode === 'exclude') return status === mode;
+  return status !== 'exclude';
+}
+
+export function writtenScopeCounts(scope, ids) {
+  const counts = { exclude: 0, mark: 0 };
+  for (const id of ids) { const status = writtenScopeOf(scope, id)?.status; if (status) counts[status] += 1; }
+  return counts;
+}
+
 export function mayShowWrittenTheory({ mode, checked = false, completed = false } = {}) {
   return completed === true || (mode === 'practice' && checked === true);
 }

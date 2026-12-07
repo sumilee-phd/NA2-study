@@ -5,7 +5,10 @@ import {
   createWrittenState, readWrittenProgress, writeWrittenProgress, readWrittenAssessmentState,
   questionIdFromWrittenRoute, writtenRouteAction,
   mayShowWrittenTheory, writtenTheoryTopics,
+  writtenAcceptedAnswers, isWrittenCorrect, writtenAnswerLabel,
+  WRITTEN_SCOPE_MODES, writtenScopeOf, inWrittenScope, writtenScopeCounts,
 } from '../src/modules/written/integration.mjs';
+import { readFileSync } from 'node:fs';
 
 function storageFixture(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -110,4 +113,53 @@ test('이론 추천은 확인한 연습 또는 완료 결과에만 허용하며 
     null, { id: 'bad', title: '' }, { id: 'subnet', title: '서브넷' },
   ] }, 'Q-1'), [{ id: 'tcp-ip', title: 'TCP/IP' }, { id: 'subnet', title: '서브넷' }]);
   assert.deepEqual(writtenTheoryTopics({}, 'Q-1'), []);
+});
+
+test('복수 정답 문항은 accept의 모든 번호를 정답으로 채점하고 단일 정답 문항은 answer만 인정한다', () => {
+  const single = { id: '2026-02-Q01', answer: 4 };
+  const multi = { id: '2026-03-Q23', answer: 1, accept: [1, 3] };
+  assert.deepEqual(writtenAcceptedAnswers(single), [4]);
+  assert.deepEqual(writtenAcceptedAnswers(multi), [1, 3]);
+  assert.equal(isWrittenCorrect(single, 4), true);
+  assert.equal(isWrittenCorrect(single, 1), false);
+  assert.equal(isWrittenCorrect(multi, 1), true);
+  assert.equal(isWrittenCorrect(multi, 3), true);
+  assert.equal(isWrittenCorrect(multi, 2), false);
+  assert.equal(isWrittenCorrect(multi, undefined), false);
+  assert.equal(isWrittenCorrect(undefined, 1), false);
+  assert.equal(writtenAnswerLabel(single), '4');
+  assert.equal(writtenAnswerLabel(multi), '1·3');
+  assert.deepEqual(writtenAcceptedAnswers({ answer: 2, accept: [] }), [2]);
+});
+
+test('2027 기준 표시는 exclude·mark만 인정하고 기본 목록에서는 기준 밖 문항만 숨긴다', () => {
+  const scope = { items: {
+    A: { status: 'exclude', note: '기준 밖', source: 'https://learn.microsoft.com/x' },
+    B: { status: 'mark', note: '옛 버전 표기', source: 'javascript:alert(1)' },
+    C: { status: 'ok' },
+  } };
+  assert.deepEqual(WRITTEN_SCOPE_MODES, ['current', 'all', 'mark', 'exclude']);
+  assert.deepEqual(writtenScopeOf(scope, 'A'), { status: 'exclude', note: '기준 밖', source: 'https://learn.microsoft.com/x' });
+  assert.equal(writtenScopeOf(scope, 'B').source, '');
+  assert.equal(writtenScopeOf(scope, 'C'), null);
+  assert.equal(writtenScopeOf(scope, 'D'), null);
+  assert.equal(writtenScopeOf(undefined, 'A'), null);
+  assert.deepEqual(['A', 'B', 'C', 'D'].filter((id) => inWrittenScope(scope, id)), ['B', 'C', 'D']);
+  assert.deepEqual(['A', 'B', 'C', 'D'].filter((id) => inWrittenScope(scope, id, 'all')), ['A', 'B', 'C', 'D']);
+  assert.deepEqual(['A', 'B', 'C', 'D'].filter((id) => inWrittenScope(scope, id, 'mark')), ['B']);
+  assert.deepEqual(['A', 'B', 'C', 'D'].filter((id) => inWrittenScope(scope, id, 'exclude')), ['A']);
+  assert.deepEqual(writtenScopeCounts(scope, ['A', 'B', 'C', 'D']), { exclude: 1, mark: 1 });
+});
+
+test('2027 기준 표시 파일의 문항 번호는 모두 문제은행에 있고 안내 문구와 근거를 갖춘다', () => {
+  const scope = JSON.parse(readFileSync(new URL('../src/modules/written/scope-2027.json', import.meta.url), 'utf8'));
+  const bank = JSON.parse(readFileSync(new URL('../public/data/bank.json', import.meta.url), 'utf8'));
+  const ids = new Set(bank.questions.map((question) => question.id));
+  assert.match(scope.basis?.checked ?? '', /^\d{4}-\d{2}-\d{2}$/);
+  for (const [id, item] of Object.entries(scope.items)) {
+    assert.ok(ids.has(id), `${id} 문항이 문제은행에 없음`);
+    assert.ok(['exclude', 'mark'].includes(item.status), `${id} 상태 값`);
+    assert.ok(item.note.trim().length > 0 && item.note.length <= 160, `${id} 안내 문구 길이`);
+    if (item.status === 'exclude') assert.match(item.source, /^https:\/\//, `${id} 제외 근거`);
+  }
 });

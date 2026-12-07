@@ -80,7 +80,7 @@
 .written-module .exam-actions button { flex: 1; padding-inline: 6px; font-size: 12px; }
 .written-module .session-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 17px; padding: 13px 16px; background: #fff7e8; border: 1px solid #e7d8b2; border-radius: 6px; }
 .written-module .session-banner span { display: block; color: var(--muted); font-size: 12px; }
-.written-module .filter-panel { display: grid; grid-template-columns: 2fr repeat(4, minmax(110px, 1fr)); align-items: end; gap: 10px; }
+.written-module .filter-panel { display: grid; grid-template-columns: 2fr repeat(5, minmax(100px, 1fr)); align-items: end; gap: 10px; }
 .written-module .filter-panel label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
 .written-module .text-button { min-height: 34px; padding: 4px 8px; color: var(--green); background: transparent; border-color: transparent; }
 .written-module .clear-filter { grid-column: 1 / -1; justify-self: end; }
@@ -113,6 +113,16 @@
 .written-module .feedback, .written-module .notice { margin-top: 14px; padding: 14px 16px; background: #eff7f0; border: 1px solid #c7dfcb; border-radius: 5px; }
 .written-module .feedback.bad { background: #fdf0f0; border-color: #ebcfd0; }
 .written-module .feedback p { margin: 4px 0; }
+/* 2027 출제 기준 표시: 제외(exclude)는 붉은 계열, 확인(mark)은 황색 계열 */
+.written-module .scope-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 8px; border-radius: 20px; font-size: 11px; font-style: normal; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.written-module .scope-badge.exclude { color: #a23b45; background: #fbe8e9; }
+.written-module .scope-badge.mark { color: #85600f; background: #fbf1d9; }
+.written-module .exam-card p.scope-count { margin-top: 4px; color: #85600f; font-size: 11px; font-weight: 700; }
+.written-module .scope-note { margin-top: 10px; padding: 10px 14px; border: 1px solid; border-radius: 5px; font-size: 13px; }
+.written-module .scope-note.exclude { background: #fdf0f0; border-color: #ebcfd0; }
+.written-module .scope-note.mark { background: #fdf7e8; border-color: #ecdcb4; }
+.written-module .scope-note p { margin: 4px 0 0; }
+.written-module .scope-note a { color: var(--green); text-decoration: underline; }
 .written-module .answer-image { display: block; width: 100%; max-width: 680px; height: auto; margin-top: 12px; }
 .written-module .navigator { position: sticky; top: 18px; }
 .written-module .question-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
