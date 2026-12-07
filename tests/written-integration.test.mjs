@@ -8,7 +8,7 @@ import {
   writtenAcceptedAnswers, isWrittenCorrect, writtenAnswerLabel,
   WRITTEN_SCOPE_MODES, writtenScopeOf, inWrittenScope, writtenScopeCounts,
 } from '../src/modules/written/integration.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 function storageFixture(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -161,5 +161,19 @@ test('2027 기준 표시 파일의 문항 번호는 모두 문제은행에 있�
     assert.ok(['exclude', 'mark'].includes(item.status), `${id} 상태 값`);
     assert.ok(item.note.trim().length > 0 && item.note.length <= 160, `${id} 안내 문구 길이`);
     if (item.status === 'exclude') assert.match(item.source, /^https:\/\//, `${id} 제외 근거`);
+  }
+});
+
+test('2027 기준 제외 문항은 돌발퀴즈에 없고 모든 회차에 학습할 문항이 남는다', () => {
+  const scope = JSON.parse(readFileSync(new URL('../src/modules/written/scope-2027.json', import.meta.url), 'utf8'));
+  const bank = JSON.parse(readFileSync(new URL('../public/data/bank.json', import.meta.url), 'utf8'));
+  const quizDir = new URL('../public/data/quiz/', import.meta.url);
+  const quizIds = readdirSync(quizDir).filter((name) => /^q\d{3}\.json$/.test(name))
+    .map((name) => JSON.parse(readFileSync(new URL(name, quizDir), 'utf8')).id);
+  assert.equal(quizIds.length, JSON.parse(readFileSync(new URL('index.json', quizDir), 'utf8')).count);
+  assert.deepEqual(quizIds.filter((id) => !inWrittenScope(scope, id)), []);
+  for (const exam of bank.exams) {
+    const left = bank.questions.filter((question) => question.exam === exam.id && inWrittenScope(scope, question.id)).length;
+    assert.ok(left >= 30, `${exam.id} 학습 문항 ${left}개`);
   }
 });

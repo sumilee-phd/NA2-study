@@ -7,10 +7,13 @@ const PER_SUBJECT = 40;
 const MAX_HEIGHT = 150; // 원본 PDF에서 문항이 차지한 높이(pt). 길거나 그림이 큰 문항은 뺌
 const MAX_IMAGE = 30000; // 문항 이미지(data URI) 글자 수 상한
 const bank = JSON.parse(readFileSync(fileURLToPath(new URL('../public/data/bank.json', import.meta.url)), 'utf8'));
+// 2027 출제 기준 밖 문항(scope-2027.json의 exclude)은 돌발퀴즈에도 내지 않음
+const scope = JSON.parse(readFileSync(fileURLToPath(new URL('../src/modules/written/scope-2027.json', import.meta.url)), 'utf8'));
+const excluded = new Set(Object.entries(scope.items).filter(([, item]) => item.status === 'exclude').map(([id]) => id));
 const out = fileURLToPath(new URL('../public/data/quiz/', import.meta.url));
 
 const height = question => question.parts[0].rect[3] - question.parts[0].rect[1];
-const eligible = bank.questions.filter(question => question.parts.length === 1 && question.images.length === 1
+const eligible = bank.questions.filter(question => !excluded.has(question.id) && question.parts.length === 1 && question.images.length === 1
   && [1, 2, 3, 4].includes(question.answer) && height(question) <= MAX_HEIGHT && question.images[0].length <= MAX_IMAGE);
 
 // 과목별로 고르게, 시험 회차가 섞이도록 id 순으로 일정 간격을 두고 뽑음
