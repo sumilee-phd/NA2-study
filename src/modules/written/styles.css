@@ -130,6 +130,9 @@
 .written-module .answer-note.fixed { border-color: #d8cbee; background: #f6f2fc; }
 .written-module .answer-note p { margin: 4px 0 0; }
 .written-module .answer-note a { color: var(--green); text-decoration: underline; }
+.written-module .answer-note .answer-note-sub { display: block; margin-top: 8px; }
+.written-module .answer-note ul { margin: 4px 0 0; padding-left: 18px; }
+.written-module .answer-note li { margin: 2px 0; }
 .written-module .answer-image { display: block; width: 100%; max-width: 680px; height: auto; margin-top: 12px; }
 .written-module .navigator { position: sticky; top: 18px; }
 .written-module .question-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
