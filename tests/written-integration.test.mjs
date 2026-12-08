@@ -7,6 +7,7 @@ import {
   mayShowWrittenTheory, writtenTheoryTopics,
   writtenAcceptedAnswers, isWrittenCorrect, writtenAnswerLabel,
   WRITTEN_SCOPE_MODES, writtenScopeOf, inWrittenScope, writtenScopeCounts,
+  writtenAnswerNoteOf, applyWrittenAnswerNotes,
 } from '../src/modules/written/integration.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -175,5 +176,57 @@ test('2027 기준 제외 문항은 돌발퀴즈에 없고 모든 회차에 학�
   for (const exam of bank.exams) {
     const left = bank.questions.filter((question) => question.exam === exam.id && inWrittenScope(scope, question.id)).length;
     assert.ok(left >= 30, `${exam.id} 학습 문항 ${left}개`);
+  }
+});
+
+test('답안 보정은 1~4번만 인정하고 문제은행을 바꾸지 않은 채 불러온 문항에 덮어쓴다', () => {
+  const notes = { items: {
+    A: { answer: 4, sheet: 1, note: '보정', source: 'https://bind9.readthedocs.io/x' },
+    B: { note: '해설만', source: 'javascript:alert(1)' },
+    C: { answer: 7, sheet: 2, note: '잘못된 번호' },
+    D: { answer: 3 },
+  } };
+  assert.deepEqual(writtenAnswerNoteOf(notes, 'A'), { note: '보정', answer: 4, sheet: 1, source: 'https://bind9.readthedocs.io/x' });
+  assert.deepEqual(writtenAnswerNoteOf(notes, 'B'), { note: '해설만', answer: null, sheet: null, source: '' });
+  assert.deepEqual(writtenAnswerNoteOf(notes, 'C'), { note: '잘못된 번호', answer: null, sheet: null, source: '' });
+  assert.equal(writtenAnswerNoteOf(notes, 'D'), null);
+  assert.equal(writtenAnswerNoteOf(undefined, 'A'), null);
+  const bank = { exams: [], questions: [{ id: 'A', answer: 1, accept: [1, 2] }, { id: 'B', answer: 2 }, { id: 'D', answer: 1 }] };
+  const applied = applyWrittenAnswerNotes(bank, notes);
+  assert.deepEqual(applied.questions.map((question) => writtenAcceptedAnswers(question)), [[4], [2], [1]]);
+  assert.deepEqual(bank.questions[0], { id: 'A', answer: 1, accept: [1, 2] });
+  assert.equal(applyWrittenAnswerNotes(null, notes), null);
+});
+
+test('답안 보정·해설 파일은 학습 대상 문항만 다루고 보정 문항은 답안표 번호와 근거를 갖춘다', () => {
+  const notes = JSON.parse(readFileSync(new URL('../src/modules/written/answer-notes.json', import.meta.url), 'utf8'));
+  const scope = JSON.parse(readFileSync(new URL('../src/modules/written/scope-2027.json', import.meta.url), 'utf8'));
+  const bank = JSON.parse(readFileSync(new URL('../public/data/bank.json', import.meta.url), 'utf8'));
+  const byId = new Map(bank.questions.map((question) => [question.id, question]));
+  for (const [id, item] of Object.entries(notes.items)) {
+    assert.ok(byId.has(id), `${id} 문항이 문제은행에 없음`);
+    assert.ok(inWrittenScope(scope, id), `${id}는 2027 기준 제외 문항`);
+    assert.ok(writtenAnswerNoteOf(notes, id), `${id} 해설 형식`);
+    assert.ok(item.note.length <= 200, `${id} 해설 길이`);
+    if (item.answer !== undefined) {
+      assert.ok([1, 2, 3, 4].includes(item.answer), `${id} 보정 번호`);
+      assert.equal(item.sheet, byId.get(id).answer, `${id} 답안표 번호`);
+      assert.notEqual(item.answer, item.sheet, `${id} 보정 번호가 답안표와 같음`);
+      assert.match(item.source, /^https:\/\//, `${id} 보정 근거`);
+    }
+  }
+  const fixed = applyWrittenAnswerNotes(bank, notes).questions.find((question) => question.id === '2023-04-Q40');
+  assert.ok(isWrittenCorrect(fixed, 4));
+  assert.ok(!isWrittenCorrect(fixed, 1));
+});
+
+test('돌발퀴즈 정답은 답안 보정을 반영한 문제은행 정답과 같다', () => {
+  const notes = JSON.parse(readFileSync(new URL('../src/modules/written/answer-notes.json', import.meta.url), 'utf8'));
+  const bank = applyWrittenAnswerNotes(JSON.parse(readFileSync(new URL('../public/data/bank.json', import.meta.url), 'utf8')), notes);
+  const byId = new Map(bank.questions.map((question) => [question.id, question]));
+  const quizDir = new URL('../public/data/quiz/', import.meta.url);
+  for (const name of readdirSync(quizDir).filter((file) => /^q\d{3}\.json$/.test(file))) {
+    const item = JSON.parse(readFileSync(new URL(name, quizDir), 'utf8'));
+    assert.equal(item.answer, byId.get(item.id).answer, `${item.id} 돌발퀴즈 정답`);
   }
 });

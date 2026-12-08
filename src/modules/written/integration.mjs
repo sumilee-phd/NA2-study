@@ -99,6 +99,37 @@ export function writtenScopeCounts(scope, ids) {
   return counts;
 }
 
+// 답안 보정·해설(answer-notes.json). 답안표에 의문이 있는 문항만 둔다.
+// answer가 있으면 그 번호로 채점하고 sheet에 답안표의 원래 번호를 남긴다.
+// 문제은행 파일은 그대로 두어 브라우저에 저장된 문제은행 캐시를 다시 받지 않게 한다.
+const choiceNumber = (value) => (Number.isInteger(value) && value >= 1 && value <= 4 ? value : null);
+
+export function writtenAnswerNoteOf(notes, id) {
+  const item = notes?.items?.[id];
+  if (!item || typeof item.note !== 'string' || !item.note.trim()) return null;
+  const answer = choiceNumber(item.answer);
+  return {
+    note: item.note,
+    answer,
+    sheet: answer ? choiceNumber(item.sheet) : null,
+    source: typeof item.source === 'string' && /^https:\/\//.test(item.source) ? item.source : '',
+  };
+}
+
+export function applyWrittenAnswerNotes(bank, notes) {
+  if (!Array.isArray(bank?.questions)) return bank;
+  return {
+    ...bank,
+    questions: bank.questions.map((question) => {
+      const fix = writtenAnswerNoteOf(notes, question.id);
+      if (!fix?.answer) return question;
+      const fixed = { ...question, answer: fix.answer };
+      delete fixed.accept;
+      return fixed;
+    }),
+  };
+}
+
 export function mayShowWrittenTheory({ mode, checked = false, completed = false } = {}) {
   return completed === true || (mode === 'practice' && checked === true);
 }

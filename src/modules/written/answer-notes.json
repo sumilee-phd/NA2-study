@@ -1,0 +1,40 @@
+{
+  "version": "2026-12-08",
+  "about": "답안표에 의문이 있는 문항의 정답 보정과 채점 뒤 해설. answer는 보정한 정답, sheet는 답안표의 원래 정답. 문제은행(bank.json)은 바꾸지 않고 불러온 뒤 덮어쓴다.",
+  "items": {
+    "2023-04-Q40": {
+      "answer": 4,
+      "sheet": 1,
+      "note": "답안표는 ①이지만 ④로 채점합니다. listen-on은 서버가 질의를 받을 자기 주소, allow-query는 질의를 허용할 클라이언트입니다. directory는 영역 파일 기준 디렉터리, dump-file은 캐시를 내려쓰는 파일이라 ①②③은 틀린 설명입니다.",
+      "source": "https://bind9.readthedocs.io/en/latest/reference.html"
+    },
+    "2022-03-Q33": {
+      "note": "②는 Linux, ④는 Windows 옵션입니다. -t는 Linux에서 TCP 연결만, Windows에서 오프로드 상태를 표시하므로 두 운영체제 모두에서 틀린 보기는 ③뿐입니다.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat"
+    },
+    "2023-03-Q32": {
+      "note": "②는 Linux, ④는 Windows 옵션입니다. -t는 Linux에서 TCP 연결만, Windows에서 오프로드 상태를 표시하므로 두 운영체제 모두에서 틀린 보기는 ③뿐입니다.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat"
+    },
+    "2024-03-Q28": {
+      "note": "지문에 운영체제가 없어 macOS의 전체 디스크 암호화인 FileVault(④)도 해당할 수 있습니다. 답안표는 Windows의 BitLocker(①)를 정답으로 둡니다.",
+      "source": "https://support.apple.com/guide/deployment/intro-to-filevault-dep82064ec40/web"
+    },
+    "2025-03-Q38": {
+      "note": "net user도 /domain 옵션으로 도메인 계정을 다룰 수 있습니다. 이 문항은 Active Directory 전용 명령(dsadd·dsmod·dsrm)과 구분하는 의도이며 답안표 정답은 ④입니다.",
+      "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/net-user"
+    },
+    "2026-02-Q37": {
+      "note": "보기 ①의 「AAA」는 IPv6 호스트 레코드 AAAA의 오기입니다. CNAME은 서브 도메인이 아니라 별칭을 등록하므로 ③이 틀린 설명입니다."
+    },
+    "2022-02-Q43": {
+      "note": "「원할한」은 「원활한」의 오기로, 레코드를 바꿨는데도 예전 주소로 계속 접속되는 상황입니다. 보기 ①의 displydns도 displaydns의 오기입니다."
+    },
+    "2023-02-Q36": {
+      "note": "「원할한」은 「원활한」의 오기로, 레코드를 바꿨는데도 예전 주소로 계속 접속되는 상황입니다. 보기 ①의 displydns도 displaydns의 오기입니다."
+    },
+    "2025-01-Q38": {
+      "note": "보기 ①의 displydns는 displaydns의 오기입니다."
+    }
+  }
+}

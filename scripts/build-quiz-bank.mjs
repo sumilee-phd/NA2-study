@@ -10,6 +10,9 @@ const bank = JSON.parse(readFileSync(fileURLToPath(new URL('../public/data/bank.
 // 2027 출제 기준 밖 문항(scope-2027.json의 exclude)은 돌발퀴즈에도 내지 않음
 const scope = JSON.parse(readFileSync(fileURLToPath(new URL('../src/modules/written/scope-2027.json', import.meta.url)), 'utf8'));
 const excluded = new Set(Object.entries(scope.items).filter(([, item]) => item.status === 'exclude').map(([id]) => id));
+// 답안표 정답을 공식 문서에 따라 고친 문항(answer-notes.json의 answer)은 고친 번호로 냄
+const notes = JSON.parse(readFileSync(fileURLToPath(new URL('../src/modules/written/answer-notes.json', import.meta.url)), 'utf8'));
+const answerOf = question => ([1, 2, 3, 4].includes(notes.items[question.id]?.answer) ? notes.items[question.id].answer : question.answer);
 const out = fileURLToPath(new URL('../public/data/quiz/', import.meta.url));
 
 const height = question => question.parts[0].rect[3] - question.parts[0].rect[1];
@@ -32,7 +35,7 @@ picked.sort((a, b) => a.number - b.number || a.id.localeCompare(b.id));
 mkdirSync(out, { recursive: true });
 for (const name of readdirSync(out)) if (name.endsWith('.json')) unlinkSync(out + name);
 picked.forEach((question, index) => {
-  const item = { id: question.id, exam: question.exam, number: question.number, subject: question.subject, title: question.title.replace(/\s+/g, ' ').trim(), answer: question.answer, image: question.images[0] };
+  const item = { id: question.id, exam: question.exam, number: question.number, subject: question.subject, title: question.title.replace(/\s+/g, ' ').trim(), answer: answerOf(question), image: question.images[0] };
   writeFileSync(`${out}q${String(index).padStart(3, '0')}.json`, JSON.stringify(item));
 });
 writeFileSync(`${out}index.json`, JSON.stringify({ count: picked.length, subjects: Object.fromEntries([...bySubject].map(([subject]) => [subject, picked.filter(q => q.subject === subject).length])) }));

@@ -123,6 +123,13 @@
 .written-module .scope-note.mark { background: #fdf7e8; border-color: #ecdcb4; }
 .written-module .scope-note p { margin: 4px 0 0; }
 .written-module .scope-note a { color: var(--green); text-decoration: underline; }
+/* 답안 보정·해설(answer-notes.json): 해설은 청색 계열, 정답 보정은 보라 계열 */
+.written-module .note-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 8px; border-radius: 20px; font-size: 11px; font-style: normal; font-weight: 700; white-space: nowrap; vertical-align: middle; color: #245a8d; background: #e6f0fa; }
+.written-module .note-badge.fixed { color: #5b3a8e; background: #efe8f9; }
+.written-module .answer-note { margin: 10px 0 6px; padding: 10px 14px; border: 1px solid #c9dcef; border-radius: 5px; background: #f1f7fd; color: #1f2d3a; font-size: 13px; }
+.written-module .answer-note.fixed { border-color: #d8cbee; background: #f6f2fc; }
+.written-module .answer-note p { margin: 4px 0 0; }
+.written-module .answer-note a { color: var(--green); text-decoration: underline; }
 .written-module .answer-image { display: block; width: 100%; max-width: 680px; height: auto; margin-top: 12px; }
 .written-module .navigator { position: sticky; top: 18px; }
 .written-module .question-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
