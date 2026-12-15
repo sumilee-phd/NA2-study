@@ -1,7 +1,7 @@
 // 필기·실기 하루 완성 코스의 단계. 권장 시간은 계획 값이다.
 // 필기 세트 데이터(oneday-written.json)는 scripts/build-oneday-sets.mjs가 만든다.
 // 실기 Windows·라우터 단계는 실습형 하루 완성 코스(practical.mjs의 ONE_DAY_COURSE)를 그대로 가져온다.
-import { ONE_DAY_COURSE } from './practical.mjs';
+import { ONE_DAY_COURSE, SHORT_TYPING, shortTypingUrl } from './practical.mjs';
 
 export const ONEDAY_TRACKS = [
   { id: 'written', label: '필기 하루 코스', path: '/learn/oneday' },
@@ -55,7 +55,10 @@ export function practicalCourse() {
     { id: 'cabling', time: '약 1시간', title: '작업형 케이블 제작',
       text: 'T568A·T568B 배열과 다이렉트·크로스 결선을 확인합니다. 틀린 핀은 핀별 복습과 배열 교정에서 다시 맞춥니다.',
       links: [internal('작업형 안내', '#/practical/work'), internal('케이블링 연습', '#/cabling'), internal('핀별 복습', '#/cabling/pins'), internal('배열 교정', '#/cabling/correction')] },
-    { id: 'questions', time: '약 1시간', title: `단답형/객관식 ${PRACTICAL_QUESTION_COUNT}문항`,
+    { id: 'short-type', time: '약 30분', title: '단답형 따라 치기',
+      text: `정답 표기를 보면서 그대로 입력합니다. 범주를 하나씩 열어 프로토콜·포트 번호·명령 표기를 손에 익힙니다(8개 범주 · ${SHORT_TYPING.count}문항). 글자마다 맞고 틀림이 색으로 표시되며 ${SHORT_TYPING.title}이 새 탭에서 열립니다.`,
+      links: SHORT_TYPING.categories.map((category) => ({ label: category.label, href: shortTypingUrl(category.id), external: true })) },
+    { id: 'questions', time: '약 30분', title: `단답형/객관식 ${PRACTICAL_QUESTION_COUNT}문항 문제풀이`,
       text: '용어 입력·단일 선택·복수 선택 문항을 풀고 「오답 복습」으로 틀린 문항을 다시 풉니다.',
       links: [internal('문제풀이 시작', '#/practical/questions')] },
     fromLabCourse('win-guide'),

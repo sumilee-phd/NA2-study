@@ -15,7 +15,7 @@
 | 영역 | 주소 | 주요 기능 |
 |---|---|---|
 | 학습센터 | `#/learn` | 학습 순서, 영역별 시작, 읽음 진행 |
-| 하루 완성 코스 | `#/learn/oneday`, `#/learn/oneday?track=practical` | 필기·실기 하루 계획(권장 시간은 계획 값). 필기: 핵심 이론 → 반복 출제 3회 이상·2회 세트(`oneday-written.json`, `scripts/build-oneday-sets.mjs`로 생성) → 오답 → 마무리 실전, 필기 기록을 읽기만 해 진행 표시. 실기: 작업형 → 단답형/객관식 → 실습형 하루 완성 코스 단계(`ONE_DAY_COURSE`) |
+| 하루 완성 코스 | `#/learn/oneday`, `#/learn/oneday?track=practical` | 필기·실기 하루 계획(권장 시간은 계획 값). 필기: 핵심 이론 → 반복 출제 3회 이상·2회 세트(`oneday-written.json`, `scripts/build-oneday-sets.mjs`로 생성) → 오답 → 마무리 실전, 필기 기록을 읽기만 해 진행 표시. 실기: 작업형 → 단답형 따라 치기(`SHORT_TYPING`, NA2-short `?view=type&cat=…`) → 단답형/객관식 문제풀이 → 실습형 하루 완성 코스 단계(`ONE_DAY_COURSE`) |
 | 이론 목록·상세 | `#/learn/theory`, `#/learn/theory/{id}` | 과목·검색·목표·설명·비교표·예제·개념 확인·출처·관련 문제 |
 | 안내·FAQ·준비물 | `#/learn/guide`, `#/learn/faq/{id}`, `#/learn/tools` | 단계별 안내, 질문 직접 주소, 준비물 확인 |
 | 학습센터 기록 | `#/learn/records` | 이론·개념 확인·준비물 기록과 백업 |

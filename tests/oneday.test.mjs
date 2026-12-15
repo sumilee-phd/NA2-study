@@ -115,6 +115,26 @@ test('실기 코스는 실습형 하루 완성 코스의 단계와 링크를 그
   assert.deepEqual(ONEDAY_TRACKS.map((track) => parseRoute(track.path).path), ['/learn/oneday', '/learn/oneday']);
 });
 
+test('실기 코스는 단답형 따라 치기를 문제풀이와 별도 단계로 둔다', () => {
+  const course = practicalCourse();
+  const ids = course.steps.map((step) => step.id);
+  assert.ok(ids.indexOf('short-type') >= 0 && ids.indexOf('short-type') + 1 === ids.indexOf('questions'));
+  const typing = course.steps.find((step) => step.id === 'short-type');
+  assert.equal(typing.links.length, 8);
+  const cats = new Set();
+  for (const link of typing.links) {
+    assert.ok(link.external);
+    const url = new URL(link.href);
+    assert.equal(url.origin + url.pathname, 'https://sumilee-phd.github.io/NA2-short/');
+    assert.equal(url.searchParams.get('view'), 'type');
+    cats.add(url.searchParams.get('cat'));
+  }
+  assert.deepEqual([...cats], ['proto', 'sec', 'layer', 'port', 'route', 'addr', 'tcp', 'cmd']);
+  const quiz = course.steps.find((step) => step.id === 'questions');
+  assert.deepEqual(quiz.links.map((link) => [link.href, link.external]), [['#/practical/questions', false]]);
+  assert.equal(minutesOf(typing.time) + minutesOf(quiz.time), 60);
+});
+
 test('권장 시간과 진행 기록을 계산한다', () => {
   assert.equal(minutesOf('약 1시간 30분'), 90);
   assert.equal(minutesOf('약 2시간'), 120);

@@ -34,6 +34,23 @@ export const PRACTICE_APPS = [
     facts: ['시험 프로그램 명령 기준', '과제 26개', '20분 실전 세트'] },
 ];
 
+/* 단답형 따라 치기: 단답형 타자 연습의 「1 따라 치기」를 범주별로 바로 연다(?view=type&cat=…).
+   문제풀이(단답형/객관식 24문항)와 기록이 섞이지 않도록 연습기 쪽 기록에만 남는다. 범주 값과 문항 수는 그 연습기의 js/bank.js와 같게 둔다. */
+export const SHORT_TYPING = {
+  title: '단답형 타자 연습', url: 'https://sumilee-phd.github.io/NA2-short/', count: 87,
+  categories: [
+    { id: 'proto', label: '프로토콜·기술 용어' },
+    { id: 'sec', label: '보안·가상 사설망' },
+    { id: 'layer', label: '계층·PDU' },
+    { id: 'port', label: '포트 번호' },
+    { id: 'route', label: '라우팅 프로토콜' },
+    { id: 'addr', label: 'IP 주소 체계' },
+    { id: 'tcp', label: 'TCP·UDP·ICMP' },
+    { id: 'cmd', label: '리눅스·윈도우 명령' },
+  ],
+};
+export const shortTypingUrl = cat => `${SHORT_TYPING.url}?view=type${cat ? `&cat=${cat}` : ''}`;
+
 const WINSRV_URL = PRACTICE_APPS.find(app => app.id === 'winsrv').url;
 const ROUTER_URL = PRACTICE_APPS.find(app => app.id === 'router').url;
 
