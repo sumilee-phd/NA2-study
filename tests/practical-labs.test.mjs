@@ -201,3 +201,20 @@ test('the lab screen links to the two public practice apps, one per lab group', 
     assert.ok(app.title && app.description && app.facts.length, app.id);
   }
 });
+
+test('the one-day course opens each Windows type in guided mode, then alone, then covers the router and both exam sets', async () => {
+  const { ONE_DAY_COURSE, ONE_DAY_TASKS, PRACTICE_APPS } = await import('../src/content/practical.mjs');
+  const winsrv = PRACTICE_APPS.find(app => app.id === 'winsrv').url;
+  const router = PRACTICE_APPS.find(app => app.id === 'router').url;
+  assert.deepEqual(ONE_DAY_TASKS.map(task => task.id.split('-')[0]), ['net', 'sec', 'dhcp', 'dns', 'web', 'ftp', 'user', 'svc']);
+  assert.deepEqual(ONE_DAY_COURSE.map(step => step.id), ['win-guide', 'win-alone', 'win-rest', 'router', 'final']);
+  const [guide, alone] = ONE_DAY_COURSE;
+  assert.deepEqual(guide.links.map(link => link.url), ONE_DAY_TASKS.map(task => `${winsrv}?task=${task.id}&guide=1`));
+  assert.deepEqual(alone.links.map(link => link.url), ONE_DAY_TASKS.map(task => `${winsrv}?task=${task.id}`));
+  assert.ok(ONE_DAY_COURSE.find(step => step.id === 'router').links.some(link => link.url === router));
+  assert.deepEqual(ONE_DAY_COURSE.find(step => step.id === 'final').links.map(link => link.url), [winsrv, router]);
+  assert.match(ONE_DAY_COURSE.find(step => step.id === 'win-rest').title, new RegExp(`${45 - ONE_DAY_TASKS.length}개`));
+  const minutes = ONE_DAY_COURSE.reduce((sum, step) => { const [, h, m] = step.time.match(/약 (\d+)시간(?: (\d+)분)?/); return sum + Number(h) * 60 + Number(m || 0); }, 0);
+  assert.equal(minutes, 7 * 60 + 30);
+  for (const step of ONE_DAY_COURSE) for (const link of step.links) assert.equal(new URL(link.url).hostname, 'sumilee-phd.github.io');
+});

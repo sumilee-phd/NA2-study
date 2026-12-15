@@ -34,6 +34,39 @@ export const PRACTICE_APPS = [
     facts: ['시험 프로그램 명령 기준', '과제 26개', '20분 실전 세트'] },
 ];
 
+const WINSRV_URL = PRACTICE_APPS.find(app => app.id === 'winsrv').url;
+const ROUTER_URL = PRACTICE_APPS.find(app => app.id === 'router').url;
+
+/* 하루 완성 코스: Windows는 유형마다 첫 과제를 따라 하기(?guide=1)로 연 뒤 같은 과제를 혼자 풀고, 라우터는 연습기의 단계 순서를 따른다. 권장 시간은 계획 값이다. */
+export const ONE_DAY_TASKS = [
+  { id: 'net-1', type: '네트워크 속성', title: '고정 IP 주소와 DNS 서버 지정' },
+  { id: 'sec-1', type: '로컬 보안 정책', title: '암호 길이 · 기억 개수 · 복잡성' },
+  { id: 'dhcp-1', type: 'DHCP', title: '새 범위 · 제외 범위 · 임대 기간' },
+  { id: 'dns-1', type: 'DNS', title: '새 주 영역과 호스트(A) 레코드' },
+  { id: 'web-1', type: '웹(IIS)', title: '웹 사이트 추가와 바인딩' },
+  { id: 'ftp-1', type: 'FTP', title: 'FTP 사이트 추가(SSL 없음)' },
+  { id: 'user-1', type: '로컬 사용자 및 그룹', title: '새 사용자와 암호 옵션' },
+  { id: 'svc-1', type: '서비스', title: 'IPv6 전환 기술 서비스 끄기' },
+];
+const taskLink = (task, guide) => ({ label: task.type, title: task.title, url: `${WINSRV_URL}?task=${task.id}${guide ? '&guide=1' : ''}` });
+export const ONE_DAY_COURSE = [
+  { id: 'win-guide', time: '약 1시간', title: 'Windows 따라 하기',
+    text: '유형마다 첫 과제를 따라 하기로 엽니다. 주황 테두리를 친 곳을 누르고 표시된 값을 넣으면 다음 단계로 넘어갑니다. 서브넷 마스크·SOA 단위처럼 계산이 필요한 값은 근거도 함께 나옵니다.',
+    links: ONE_DAY_TASKS.map(task => taskLink(task, true)) },
+  { id: 'win-alone', time: '약 1시간', title: 'Windows 혼자 하기',
+    text: '같은 8개 과제를 안내 없이 풀고 채점합니다. 통과하지 못하면 「처음부터」로 다시 풉니다.',
+    links: ONE_DAY_TASKS.map(task => taskLink(task, false)) },
+  { id: 'win-rest', time: '약 2시간 30분', title: 'Windows 나머지 과제 37개',
+    text: '과제 목록에서 유형별 남은 과제를 혼자 풉니다. 막히는 과제만 「따라 하기」로 확인한 뒤 다시 혼자 풉니다.',
+    links: [{ label: '과제 목록 열기', url: WINSRV_URL }] },
+  { id: 'router', time: '약 1시간 30분', title: '라우터 따라 치기 → 유형 과제',
+    text: '1단계 「따라 치기」로 명령을 손에 익히고, 2단계 「프롬프트 읽기」를 거쳐 3단계 「유형 과제」 26개를 지시문만 보고 저장까지 입력합니다.',
+    links: [{ label: '라우터 연습기 열기', url: ROUTER_URL }] },
+  { id: 'final', time: '약 1시간 30분', title: '실전 세트와 오답 다시 풀기',
+    text: 'Windows 실전 세트(8문항 · 40분)와 라우터 실전 세트(3문항 · 20분)를 풉니다. 틀린 Windows 유형은 과제 목록에서, 라우터는 5단계 「오답 노트」에서 다시 풉니다.',
+    links: [{ label: 'Windows 실전 세트', url: WINSRV_URL }, { label: '라우터 실전 세트', url: ROUTER_URL }] },
+];
+
 export function practicalSection(path) {
   if (path === '/cabling' || path.startsWith('/cabling/')) return 'work';
   if (path === '/practical/lab' || path.startsWith('/practical/lab/')) return 'lab';

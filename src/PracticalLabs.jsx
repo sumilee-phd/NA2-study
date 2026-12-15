@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LABS, LAB_GROUPS, labFromPath } from './content/practical-labs.mjs';
-import { PRACTICAL_SOURCES, PRACTICE_APPS } from './content/practical.mjs';
+import { PRACTICAL_SOURCES, PRACTICE_APPS, ONE_DAY_COURSE } from './content/practical.mjs';
 import { TOPICS } from './content/learning.mjs';
 import { LAB_STORAGE_KEY, loadLabState, persistLabState, updateLabEntry, freshLabEntry, gradeLab, completedLabs } from './practical-lab-model.mjs';
 import './practical-labs.css';
@@ -29,6 +29,7 @@ function Index({ state }) {
     <div className="labs-intro"><div><strong>출제 OS · Windows Server 2022</strong><p>2025년 8월 1일부터 적용되며, 실기 에뮬레이터는 기존 방식을 사용합니다. <External source={PRACTICAL_SOURCES.examStandard}>공식 변경 안내</External></p></div><div className="labs-progress"><span>입력값 확인</span><b>{completed}<small> / {LABS.length}</small></b><progress value={completed} max={LABS.length} aria-label="실습 자료 입력값 확인 완료"/></div></div>
     <p className="labs-boundary">이곳의 점검 결과는 설정값을 이해했는지 확인하는 학습 기록입니다. 실제 프로그램의 실행 결과와 시험 점수는 별도로 확인합니다.</p>
     <section className="labs-apps" aria-labelledby="labs-apps-title"><h2 id="labs-apps-title">화면을 직접 조작하는 연습기</h2><p>설정 창과 명령 입력을 시험처럼 직접 수행하고 채점합니다. 협회 프로그램과 같은 화면은 아니므로 시험 전 마지막 연습은 공식 프로그램으로 합니다.</p><div className="labs-apps-grid">{PRACTICE_APPS.map(app => <a className="labs-app-card" key={app.id} href={app.url} target="_blank" rel="noopener noreferrer"><h3>{app.title}<span aria-hidden="true"> ↗</span><span className="hub-sr-only"> (새 탭)</span></h3><p>{app.description}</p><ul>{app.facts.map(fact => <li key={fact}>{fact}</li>)}</ul><span className="labs-card-action">연습기 열기 <span aria-hidden="true">→</span></span></a>)}</div></section>
+    <section className="labs-oneday" aria-labelledby="labs-oneday-title"><h2 id="labs-oneday-title">하루 완성 코스</h2><p>두 연습기로 실기 8개 유형과 라우터 명령을 하루에 한 바퀴 돕니다. 권장 시간은 합계 약 7시간 30분이며, 각 링크는 새 탭에서 열립니다.</p><ol className="labs-oneday-steps">{ONE_DAY_COURSE.map(step => <li key={step.id}><div className="labs-oneday-head"><h3>{step.title}</h3><span className="labs-oneday-time">{step.time}</span></div><p>{step.text}</p><div className="labs-oneday-links">{step.links.map(link => <a key={link.url + link.label} href={link.url} target="_blank" rel="noopener noreferrer" title={link.title}>{link.label}<span aria-hidden="true"> ↗</span><span className="hub-sr-only"> (새 탭)</span></a>)}</div></li>)}</ol></section>
     <section className="labs-verification-entry" aria-label="실습 자료 검증 결과"><div><h2>실습 자료 검증 결과</h2><p>ICQA와 Packet Tracer에서 확인한 내용과 남은 한계를 비교합니다.</p></div><a className="hub-button" href={`#${LAB_VERIFICATION_PATH}`}>8개 과제 최종 검증표 <span aria-hidden="true">→</span></a></section>
     {LAB_GROUPS.map(group => <section className="labs-group" key={group.id} aria-labelledby={`labs-group-${group.id}`}>
       <div className="labs-group-title"><div><h2 id={`labs-group-${group.id}`}>{group.title}</h2><p>{group.description}</p></div><span>{LABS.filter(lab => lab.group === group.id).length}개 과제</span></div>

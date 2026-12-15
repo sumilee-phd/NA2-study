@@ -35,6 +35,19 @@
 .labs-app-card p { margin: 0 0 12px; font-size: 14px; line-height: 1.65; }
 .labs-app-card ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; flex: 1; align-content: flex-start; }
 .labs-app-card li { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid #d3e4d8; color: #3b604c; }
+.labs-oneday { margin: 26px 0 8px; }
+.labs-oneday h2 { margin: 0 0 6px; font-size: 17px; }
+.labs-oneday > p { margin: 0 0 14px; font-size: 14px; color: #506759; }
+.labs-oneday-steps { margin: 0; padding: 0; list-style: none; counter-reset: oneday; display: grid; gap: 10px; }
+.labs-oneday-steps > li { counter-increment: oneday; position: relative; border: 1px solid #d3e4d8; border-radius: 9px; padding: 16px 20px 16px 62px; background: #fff; }
+.labs-oneday-steps > li::before { content: counter(oneday); position: absolute; left: 18px; top: 15px; width: 28px; height: 28px; border-radius: 50%; background: var(--hub-green); color: #fff; font-weight: 800; font-size: 15px; display: grid; place-items: center; }
+.labs-oneday-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.labs-oneday-head h3 { margin: 0 0 6px; font-size: 16px; }
+.labs-oneday-time { flex: none; font-size: 13px; padding: 2px 9px; border-radius: 999px; background: #f4f9f5; border: 1px solid #d3e4d8; color: #3b604c; }
+.labs-oneday-steps p { margin: 0 0 10px; font-size: 14px; line-height: 1.65; }
+.labs-oneday-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.labs-oneday-links a { font-size: 14px; padding: 5px 11px; border-radius: 6px; border: 1px solid #b9d3c2; background: #f4f9f5; color: var(--hub-green); text-decoration: none; }
+.labs-oneday-links a:hover { border-color: #558f70; }
 .labs-aside-app { margin: 8px 0 0; }
 .labs-official p { font-size: 14px; }
 .labs-official-links { display: flex; gap: 12px 24px; flex-wrap: wrap; font-size: 13px; }
@@ -115,6 +128,7 @@
 @media(max-width:1000px) { .labs-layout { grid-template-columns: minmax(0, 1fr) 236px; gap: 20px; } .labs-aside .hub-panel { padding: 18px; } }
 @media(max-width:720px) {
   .labs-apps-grid { grid-template-columns: 1fr; }
+  .labs-oneday-steps > li { padding: 14px 14px 14px 52px; } .labs-oneday-steps > li::before { left: 12px; }
   .labs-intro { padding: 20px; display: block; }
   .labs-progress { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 18px; border-top: 1px solid #c9dece; padding-top: 14px; }
   .labs-progress b { font-size: 23px; }
