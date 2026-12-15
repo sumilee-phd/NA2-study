@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LABS, LAB_GROUPS, labFromPath } from './content/practical-labs.mjs';
-import { PRACTICAL_SOURCES } from './content/practical.mjs';
+import { PRACTICAL_SOURCES, PRACTICE_APPS } from './content/practical.mjs';
 import { TOPICS } from './content/learning.mjs';
 import { LAB_STORAGE_KEY, loadLabState, persistLabState, updateLabEntry, freshLabEntry, gradeLab, completedLabs } from './practical-lab-model.mjs';
 import './practical-labs.css';
@@ -28,6 +28,7 @@ function Index({ state }) {
     <header className="hub-page-title"><span className="hub-eyebrow">실기 학습 / 02</span><h1>Windows·라우터 실습 자료</h1><p>조건을 읽고 설정값을 점검한 뒤, 공식 실습 프로그램에서 직접 수행하세요.</p></header>
     <div className="labs-intro"><div><strong>출제 OS · Windows Server 2022</strong><p>2025년 8월 1일부터 적용되며, 실기 에뮬레이터는 기존 방식을 사용합니다. <External source={PRACTICAL_SOURCES.examStandard}>공식 변경 안내</External></p></div><div className="labs-progress"><span>입력값 확인</span><b>{completed}<small> / {LABS.length}</small></b><progress value={completed} max={LABS.length} aria-label="실습 자료 입력값 확인 완료"/></div></div>
     <p className="labs-boundary">이곳의 점검 결과는 설정값을 이해했는지 확인하는 학습 기록입니다. 실제 프로그램의 실행 결과와 시험 점수는 별도로 확인합니다.</p>
+    <section className="labs-apps" aria-labelledby="labs-apps-title"><h2 id="labs-apps-title">화면을 직접 조작하는 연습기</h2><p>설정 창과 명령 입력을 시험처럼 직접 수행하고 채점합니다. 협회 프로그램과 같은 화면은 아니므로 시험 전 마지막 연습은 공식 프로그램으로 합니다.</p><div className="labs-apps-grid">{PRACTICE_APPS.map(app => <a className="labs-app-card" key={app.id} href={app.url} target="_blank" rel="noopener noreferrer"><h3>{app.title}<span aria-hidden="true"> ↗</span><span className="hub-sr-only"> (새 탭)</span></h3><p>{app.description}</p><ul>{app.facts.map(fact => <li key={fact}>{fact}</li>)}</ul><span className="labs-card-action">연습기 열기 <span aria-hidden="true">→</span></span></a>)}</div></section>
     <section className="labs-verification-entry" aria-label="실습 자료 검증 결과"><div><h2>실습 자료 검증 결과</h2><p>ICQA와 Packet Tracer에서 확인한 내용과 남은 한계를 비교합니다.</p></div><a className="hub-button" href={`#${LAB_VERIFICATION_PATH}`}>8개 과제 최종 검증표 <span aria-hidden="true">→</span></a></section>
     {LAB_GROUPS.map(group => <section className="labs-group" key={group.id} aria-labelledby={`labs-group-${group.id}`}>
       <div className="labs-group-title"><div><h2 id={`labs-group-${group.id}`}>{group.title}</h2><p>{group.description}</p></div><span>{LABS.filter(lab => lab.group === group.id).length}개 과제</span></div>
@@ -75,7 +76,7 @@ function Detail({ lab, entry, change }) {
       <section className="labs-section labs-sources"><h2>출처와 검토 범위</h2><p>검토일: 2026-10-23 · {LAB_GROUPS.find(group => group.id === lab.group).reviewNote}</p><ul>{lab.sources.map((source, i) => <li key={i}><External source={source}/>{source.section && <small>{source.section}</small>}</li>)}</ul><details><summary>교재 참고 위치와 교정 내용</summary><p>『2024 최적합 네트워크관리사 1·2급 필기+실기』 PDF {lab.sourcePages.join(', ')}쪽을 참고했습니다. 쪽수는 표지 포함 PDF 기준입니다.</p><ul>{lab.sourceNotes.map((note, i) => <li key={i}>{note}</li>)}</ul></details></section>
       <a className="labs-verification-detail-link" href={`#${LAB_VERIFICATION_PATH}`}>8개 과제 최종 검증표와 남은 한계 →</a>
       <div className="labs-bottom"><a className="hub-button" href="#/practical/lab">실습 자료 목록</a>{nextLab && <a className="hub-button primary" href={labHref(nextLab)}>다음: {nextLab.title} →</a>}</div>
-    </div><aside className="labs-aside"><section className="hub-panel"><h2>학습 목표</h2><ul>{lab.objectives.map((objective, i) => <li key={i}>{objective}</li>)}</ul><h3>실습 환경</h3><p>{lab.environment}</p><External source={lab.group === 'windows' ? PRACTICAL_SOURCES.windows64 : PRACTICAL_SOURCES.router}>공식 실습 도구 안내</External><h3>관련 이론</h3><div className="labs-theory-links">{lab.relatedTheory.map(id => { const topic = TOPICS.find(item => item.id === id); return topic ? <a key={id} href={`#/learn/theory/${id}`}>{topic.title} →</a> : null; })}</div></section></aside></div>
+    </div><aside className="labs-aside"><section className="hub-panel"><h2>학습 목표</h2><ul>{lab.objectives.map((objective, i) => <li key={i}>{objective}</li>)}</ul><h3>실습 환경</h3><p>{lab.environment}</p><External source={lab.group === 'windows' ? PRACTICAL_SOURCES.windows64 : PRACTICAL_SOURCES.router}>공식 실습 도구 안내</External>{PRACTICE_APPS.filter(app => app.group === lab.group).map(app => <p className="labs-aside-app" key={app.id}><External source={app}>{app.title}</External></p>)}<h3>관련 이론</h3><div className="labs-theory-links">{lab.relatedTheory.map(id => { const topic = TOPICS.find(item => item.id === id); return topic ? <a key={id} href={`#/learn/theory/${id}`}>{topic.title} →</a> : null; })}</div></section></aside></div>
   </article>;
 }
 

@@ -25,6 +25,15 @@ export const PRACTICAL_SOURCES = {
   downloads: { title: 'ICQA 네트워크관리사 자료실', url: 'https://www.icqa.or.kr/cn/board/dataroom?sca=%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%EA%B4%80%EB%A6%AC%EC%82%AC', checkedAt: '2026-10-23' },
 };
 
+export const PRACTICE_APPS = [
+  { id: 'winsrv', group: 'windows', title: 'Windows 서버 설정 연습기', url: 'https://sumilee-phd.github.io/NA2-winsrv/',
+    description: '서버 창을 직접 클릭해 네트워크 속성·로컬 보안 정책·DHCP·DNS·IIS·FTP·로컬 사용자 및 그룹·서비스를 설정하고 최종 설정값을 채점합니다.',
+    facts: ['Windows Server 2022 기준', '8개 유형 · 과제 45개', '40분 실전 세트'] },
+  { id: 'router', group: 'router', title: '라우터 명령 타자 연습', url: 'https://sumilee-phd.github.io/NA2-router/',
+    description: '프롬프트를 보며 라우터 명령을 직접 입력하고, 실행 중인 설정과 저장된 설정을 나눠 채점합니다.',
+    facts: ['시험 프로그램 명령 기준', '과제 26개', '20분 실전 세트'] },
+];
+
 export function practicalSection(path) {
   if (path === '/cabling' || path.startsWith('/cabling/')) return 'work';
   if (path === '/practical/lab' || path.startsWith('/practical/lab/')) return 'lab';

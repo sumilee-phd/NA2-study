@@ -190,3 +190,14 @@ test('write conflicts never overwrite a different tab and quota errors retain in
   assert.equal(state.entries['router-basics'].answers['router-basics-hostname'], 'LAB-R1');
   assert.equal(loadLabState({ getItem() { throw new Error('blocked'); } }).canSave, false);
 });
+
+test('the lab screen links to the two public practice apps, one per lab group', async () => {
+  const { PRACTICE_APPS } = await import('../src/content/practical.mjs');
+  assert.deepEqual(PRACTICE_APPS.map(app => app.group).sort(), ['router', 'windows']);
+  for (const app of PRACTICE_APPS) {
+    const url = new URL(app.url);
+    assert.equal(url.protocol, 'https:');
+    assert.equal(url.hostname, 'sumilee-phd.github.io');
+    assert.ok(app.title && app.description && app.facts.length, app.id);
+  }
+});
