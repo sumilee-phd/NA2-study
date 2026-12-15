@@ -91,6 +91,12 @@ test('each related question matches the reviewed text, image, answer and page ev
   }
 });
 
+test('theory pages never link to questions left out of study under the 2027 exam basis', () => {
+  const scope = JSON.parse(readFileSync(new URL('../src/modules/written/scope-2027.json', import.meta.url), 'utf8'));
+  const linked = TOPICS.flatMap((t) => t.relatedQuestions);
+  assert.deepEqual(linked.filter((id) => scope.items[id]?.status === 'exclude'), []);
+});
+
 test('FAQ, tools and guides expose complete reading data and valid topic paths', () => {
   assert.equal(FAQS.length, 12);
   assert.equal(TOOLS.length, 8);

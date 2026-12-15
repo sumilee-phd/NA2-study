@@ -122,7 +122,7 @@ export const TOPICS = [
     checks: [
       { id: 'windows-1', prompt: '클라이언트에 IP 주소를 자동으로 임대하는 서버 역할은?', choices: ['DNS', '파일 공유', 'DHCP', '인쇄 서버'], answer: 2, explanation: 'DHCP는 클라이언트의 IP 주소와 관련 네트워크 구성 정보를 임대 형태로 제공합니다.' },
       { id: 'windows-2', prompt: 'IP 주소가 할당된 상태에서 이름 조회가 실패할 때 우선 구분해서 확인할 항목은?', choices: ['케이블 색상만', 'DNS 서버 설정과 질의 결과', '모니터 해상도', '모든 파일의 실행 권한'], answer: 1, explanation: '주소 할당과 이름 해석은 서로 다른 기능입니다. DNS 설정·질의 결과를 확인하되 연결 경로 문제도 배제하지 않습니다.' },
-    ], sources: [S.dhcp, S.dns, S.icqaFaq], checkedAt, relatedQuestions: ['2022-02-Q28'],
+    ], sources: [S.dhcp, S.dns, S.icqaFaq], checkedAt, relatedQuestions: ['2025-04-Q43'],
   },
   {
     id: 'devices-switch-router', subject: '네트워크운용기기', title: '스위치와 라우터의 전달 기준',

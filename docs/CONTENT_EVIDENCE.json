@@ -73,15 +73,15 @@
     },
     {
       "topicId": "nos-windows-services",
-      "questionId": "2022-02-Q28",
+      "questionId": "2025-04-Q43",
       "pages": [
-        8
+        87
       ],
-      "originalProvisionalAnswer": 1,
-      "textSha256": "b9b062a00cc7336f6240df1cb561d5ad7ef23d6cf6924ed5eb0f69105fb3c6ee",
-      "imagePath": "verification/content/2022-02-Q28.webp",
-      "imageSha256": "e1dc4d6d92078f0fffbcdd8acc6af68156b17c8db51a38efe33ac8eae35e477e",
-      "visualReview": "문항 원문 이미지와 텍스트 대조 완료; 연결 적합성 검토"
+      "originalProvisionalAnswer": 3,
+      "textSha256": "b022bb6fe0caebfd28ff8f5c70e2ffb7bde85c0bf91fac5dcacb8f9dcd7a72e5",
+      "imagePath": "verification/content/2025-04-Q43.webp",
+      "imageSha256": "006f20e7596894a4d1a145dd4897043aefa8b31288836439f80faf0b64d4d4fb",
+      "visualReview": "문항 원문 이미지와 텍스트 대조 완료; 연결 적합성 검토(2026-12-16, 2027 기준 제외 문항 2022-02-Q28 대체)"
     },
     {
       "topicId": "devices-switch-router",
