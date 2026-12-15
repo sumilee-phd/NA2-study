@@ -22,7 +22,7 @@ export function saveLearning(storage, state) {
   catch (error) { return { ok: false, warning: `기록을 저장하지 못했습니다. 현재 기록을 백업해 주세요. ${error.message}` }; }
 }
 export function safeReturnPath(value) {
-  return typeof value === 'string' && /^\/(?:written|cabling)(?:\/[a-zA-Z0-9_-]+)*$/.test(value) ? value : '/learn';
+  return typeof value === 'string' && /^\/(?:(?:written|cabling)(?:\/[a-zA-Z0-9_-]+)*|learn\/oneday)$/.test(value) ? value : '/learn';
 }
 export function parseRoute(hash = '') {
   const raw = hash.replace(/^#/, '') || '/learn';

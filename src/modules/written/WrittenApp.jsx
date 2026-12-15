@@ -6,10 +6,12 @@ import {
   writtenAcceptedAnswers, isWrittenCorrect, writtenAnswerLabel,
   writtenScopeOf, inWrittenScope, writtenScopeCounts,
   writtenAnswerNoteOf, applyWrittenAnswerNotes,
+  writtenCourseRoute, writtenRoundTitle,
 } from './integration.mjs';
 import { displayWrittenTitle } from './display-title.mjs';
 import SCOPE from './scope-2027.json';
 import ANSWER_NOTES from './answer-notes.json';
+import ONEDAY from '../../content/oneday-written.json';
 import './styles.css';
 
 const SUBJECTS = ['TCP/IP', '네트워크일반', 'NOS', '네트워크운용기기'];
@@ -113,7 +115,7 @@ export default function WrittenApp({ onTheory, questionTopics = {}, route = '/wr
   function startExam(id, mode = 'practice') {
     const exam = examsById.get(id); if (!exam) return;
     const ids = questions.filter((question) => question.exam === id && inWrittenScope(SCOPE, question.id)).map((question) => question.id);
-    start(ids, mode, `${exam.year}년 ${exam.round}회${selectedLabel(exam)} · ${mode === 'exam' ? '실전 시험' : '회차 연습'}`, ids.length * 60);
+    start(ids, mode, writtenRoundTitle(exam, mode), ids.length * 60);
   }
   function daily() {
     const pool = questions.filter((question) => inWrittenScope(SCOPE, question.id));
@@ -121,6 +123,23 @@ export default function WrittenApp({ onTheory, questionTopics = {}, route = '/wr
     const seen = pool.filter((question) => state.progress[question.id]?.attempts);
     const shuffle = (items) => [...items].sort(() => Math.random() - 0.5);
     start([...shuffle(unseen), ...shuffle(seen)].slice(0, 10).map((question) => question.id), 'practice', '미풀이 우선 10문항');
+  }
+  // 하루 완성 코스 링크(writtenCourseRoute). 같은 제목의 학습이 진행 중이면 새로 시작하지 않고 이어 푼다.
+  function openCourse(course) {
+    if (course.kind === 'review') { setReview('wrong'); navigate('wrong'); return; }
+    if (course.kind === 'round') {
+      const exam = examsById.get(course.exam);
+      if (!exam) { setToast('문제은행에 없는 회차입니다.'); return; }
+      if (state.session?.title === writtenRoundTitle(exam, course.mode)) { resume(); return; }
+      startExam(exam.id, course.mode);
+      return;
+    }
+    const set = ONEDAY.sets?.[course.set];
+    if (!set) { setToast('하루 완성 코스에 없는 문항 세트입니다.'); return; }
+    const ids = set.ids.filter((id) => questionsById.has(id) && inWrittenScope(SCOPE, id));
+    const title = `${set.title} · ${ids.length}문항`;
+    if (state.session?.title === title) { resume(); return; }
+    start(ids, 'practice', title);
   }
   function record(id, choice) {
     const right = isWrittenCorrect(questionsById.get(id), choice);
@@ -195,6 +214,13 @@ export default function WrittenApp({ onTheory, questionTopics = {}, route = '/wr
   useEffect(() => {
     if (!bank || handledRoute.current === route) return;
     handledRoute.current = route;
+    const course = writtenCourseRoute(route);
+    if (course) {
+      openCourse(course);
+      // 학습센터로 이미 이동했다면 주소를 바꾸지 않는다(문제은행을 처음 내려받는 동안 이동한 경우).
+      if (window.location.hash.replace(/^#/, '').split('?')[0].replace(/\/$/, '') === route) window.location.replace('#/written');
+      return;
+    }
     const action = writtenRouteAction(route, state.session, questionsById);
     if (action.kind === 'preserve') return;
     if (action.kind === 'missing') {

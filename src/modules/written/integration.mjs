@@ -43,6 +43,24 @@ export function questionIdFromWrittenRoute(route) {
   try { return decodeURIComponent(match[1]); } catch { return null; }
 }
 
+// 하루 완성 코스에서 여는 학습 경로. 처리한 뒤 주소를 /written으로 바꿔 같은 링크를
+// 다시 눌러도 동작하게 하고, 뒤로 가기로 실전 시험이 다시 시작되지 않게 한다.
+//   /written/round/{회차}        회차 연습      /written/round/{회차}/exam  실전 시험
+//   /written/set/{세트}          반복 출제 세트 /written/review             오답 목록
+export function writtenCourseRoute(route) {
+  if (typeof route !== 'string') return null;
+  let match = /^\/written\/round\/(\d{4}-\d{2})(\/exam)?\/?$/.exec(route);
+  if (match) return { kind: 'round', exam: match[1], mode: match[2] ? 'exam' : 'practice' };
+  match = /^\/written\/set\/([a-z0-9]+)\/?$/.exec(route);
+  if (match) return { kind: 'set', set: match[1] };
+  if (/^\/written\/review\/?$/.test(route)) return { kind: 'review' };
+  return null;
+}
+
+export function writtenRoundTitle(exam, mode) {
+  return `${exam.year}년 ${exam.round}회${exam.partialSelection ? ' 선별 기출' : ''} · ${mode === 'exam' ? '실전 시험' : '회차 연습'}`;
+}
+
 // Returning to /written, or opening a shared theory page, is deliberately a
 // no-op. The parent keeps WrittenApp mounted so its view and drafts survive.
 export function writtenRouteAction(route, session, knownQuestions) {
