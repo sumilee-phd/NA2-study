@@ -9,6 +9,7 @@ import StudyRoom, { STUDY_ROOM_READY } from './StudyRoom.jsx';
 import OneDay from './OneDay.jsx';
 
 const Written = lazy(() => import('./modules/written/WrittenApp.jsx'));
+const Cram = lazy(() => import('./cram/Cram.jsx'));
 const Cabling = lazy(() => import('./modules/cabling/App.jsx'));
 const PracticalQuiz = lazy(() => import('./PracticalQuiz.jsx'));
 const PracticalLabs = lazy(() => import('./PracticalLabs.jsx'));
@@ -117,13 +118,14 @@ export default function App() {
       setPendingImport(incoming);
     } catch (error) { setMessage(`가져오지 못했습니다. ${error.message}`); }
   }
-  const subNav = [['/learn','학습 홈'],['/learn/oneday','하루 완성'],['/learn/theory','이론'],['/learn/guide','학습 안내'],['/learn/faq','FAQ'],['/learn/tools','준비물'],['/learn/records','학습센터 기록']];
+  const isCram = route.path === '/learn/cram' && !assessmentGate;
+  const subNav = [['/learn','학습 홈'],['/learn/oneday','하루 완성'],['/learn/cram','필실기 뽀개기'],['/learn/theory','이론'],['/learn/guide','학습 안내'],['/learn/faq','FAQ'],['/learn/tools','준비물'],['/learn/records','학습센터 기록']];
   const topicId = route.path.startsWith('/learn/theory/') ? route.path.slice('/learn/theory/'.length) : null;
   const topic = topicId ? TOPIC_BY_ID[topicId] : null;
   const isTheory = route.path === '/learn/theory';
   const matching = TOPICS.filter(t => (subject === '전체' || t.subject === subject) && `${t.title} ${t.summary} ${t.subject}`.toLowerCase().includes(query.trim().toLowerCase()));
 
-  return <div className="study-root">
+  return <div className={isCram ? 'study-root cr-active' : 'study-root'}>
     <a className="hub-skip" href="#hub-content" onClick={event => { event.preventDefault(); document.getElementById(isHub ? 'hub-content' : `hub-${active}-module`)?.focus(); }}>본문으로 이동</a>
     <header className="hub-header"><a className="hub-brand" href="#/learn"><span className="hub-brand-symbol">N<span>2</span></span><span>NA2 <b>Study</b><small>네트워크관리사 2급</small></span></a><nav className="hub-product-nav" aria-label="통합 학습 메뉴">{[['learn','학습센터','book'],['written','필기 문제풀이','pen'],['practical','실기','tool']].map(([key,label,icon]) => <a key={key} href={href(MODULE_PATHS[key])} className={productArea === key ? 'hub-selected' : ''} aria-current={productArea === key ? 'page' : undefined}><Icon name={icon} size={18}/><span>{label}</span></a>)}</nav><span className="hub-edition">통합 학습판 <b>02</b></span></header>
     {active === 'learn' && <nav className="hub-subnav" aria-label="학습센터 메뉴">{subNav.map(([path,label]) => <a key={path} href={href(path)} className={(path === '/learn' ? route.path === path : route.path.startsWith(path)) ? 'hub-selected' : ''}>{label}</a>)}</nav>}
@@ -146,10 +148,11 @@ export default function App() {
       {topicId && !topic && <EmptyPage title="이론 페이지 없음"/>}
       {route.path === '/learn/guide' && <><PageTitle eyebrow="START HERE" title="학습 안내" text="지금 준비하는 단계에 맞춰 시작하세요. 학습 순서는 상황에 맞게 바꿀 수 있습니다."/><div className="hub-guide-grid">{GUIDES.map((guide,i) => <article className="hub-panel" key={guide.id}><span className="hub-step-number">0{i+1}</span><small className="hub-muted">{guide.audience}</small><h2>{guide.title}</h2><ol className="hub-guide-steps">{guide.steps.map((step,j) => <li key={j}>{step}</li>)}</ol><a className="hub-button primary" href={href(guide.startPath)}>학습 시작 <Icon name="arrow" size={17}/></a></article>)}</div><div className="hub-inline-note">학습 기록은 사용 중인 브라우저에 저장됩니다. 기존 독립 필기·실기 앱과 통합 앱은 서로 다른 기록을 사용하며, 기기 사이에서 자동 동기화되지 않습니다.</div></>}
       {route.path === '/learn/oneday' && <OneDay track={route.params.get('track')} topics={TOPICS} learning={learning}/>}
+      {isCram && <Suspense fallback={<Loading/>}><Cram key={route.params.toString()} initialTrack={route.params.get('track')} auto={route.params.get('mode') === 'play'}/></Suspense>}
       {route.path.startsWith('/learn/faq') && <FaqPage path={route.path}/>}
       {route.path === '/learn/tools' && <><PageTitle eyebrow="PRACTICE PREPARATION" title="케이블 제작 준비물" text="아래는 케이블 제작 연습을 위한 준비 목록입니다. 시험장 반입 가능 여부는 해당 회차의 공식 안내에서 확인하세요."/><div className="hub-tools-heading"><p>준비 확인 <b>{TOOLS.filter(t => learning.tools[t.id]).length} / {TOOLS.length}</b></p><a className="hub-button" href="#/cabling">케이블링 훈련 열기 <Icon name="arrow" size={17}/></a></div><div className="hub-tools-grid">{TOOLS.map(tool => <article className={`hub-panel hub-tool-card ${learning.tools[tool.id] ? 'is-ready' : ''}`} key={tool.id}><div className="hub-section-heading"><span className="hub-tag">{tool.requirement}</span></div><ToolHeading tool={tool}/><p>{tool.role}</p><dl><dt>규격·호환 확인</dt><dd>{tool.compatibility}</dd><dt>사용 안내</dt><dd>{tool.note}</dd></dl><label className="hub-checkbox"><input type="checkbox" checked={Boolean(learning.tools[tool.id])} onChange={e => setLearning(s => ({ ...s, tools: { ...s.tools, [tool.id]: e.target.checked } }))}/><span>이 준비물을 확인했습니다</span></label></article>)}</div><ToolPhotoSources tools={TOOLS}/></>}
       {route.path === '/learn/records' && <><PageTitle eyebrow="LEARNING RECORDS" title="학습센터 기록" text="이론 읽음, 개념 확인, 준비물 확인을 기록합니다. 필기·실기 평가 점수와 구분합니다."/><div className="hub-record-metrics"><div><span>읽은 이론</span><b>{readCount}<small> / {TOPICS.length}</small></b></div><div><span>개념 확인 응답</span><b>{Object.keys(learning.checks).length}<small>문항</small></b></div><div><span>준비물 확인</span><b>{TOOLS.filter(t => learning.tools[t.id]).length}<small>개</small></b></div></div><section className="hub-panel"><h2>이론별 기록</h2><div className="hub-record-list">{TOPICS.map(t => { const answered=t.checks.map(c => learning.checks[`${t.id}/${c.id}`]).filter(Boolean); return <a href={href(`/learn/theory/${t.id}`)} key={t.id}><span><b>{t.title}</b><small>{learning.read[t.id] ? `${dateText(learning.read[t.id])} 읽음` : '읽음 표시 없음'}</small></span><span>개념 확인 {answered.filter(c => c.correct).length} / {answered.length} 정답</span></a>; })}</div></section><section className="hub-panel hub-backup"><h2>학습센터 기록 백업</h2><p>이 파일에는 이론·개념 확인·준비물 기록이 포함됩니다. 필기와 케이블링 기록은 각 학습 화면의 기록 메뉴에서 별도로 백업합니다.</p><div className="hub-actions"><button className="hub-button primary" onClick={backup}>백업 내보내기</button><button className="hub-button" onClick={() => fileRef.current.click()}>백업 가져오기</button><a className="hub-button" href="#/written">필기 기록으로</a><a className="hub-button" href="#/cabling">케이블링 기록으로</a></div><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={importLearning}/></section></>}
-      {active === 'learn' && !['/learn','/learn/oneday','/learn/theory','/learn/guide','/learn/tools','/learn/records'].includes(route.path) && !route.path.startsWith('/learn/theory/') && !route.path.startsWith('/learn/faq') && <EmptyPage title="페이지 없음"/>}
+      {active === 'learn' && !['/learn','/learn/oneday','/learn/cram','/learn/theory','/learn/guide','/learn/tools','/learn/records'].includes(route.path) && !route.path.startsWith('/learn/theory/') && !route.path.startsWith('/learn/faq') && <EmptyPage title="페이지 없음"/>}
       </div>
     </main>
     {visited.written && <section id="hub-written-module" tabIndex={-1} hidden={active !== 'written'} aria-label="필기 학습 모듈"><Suspense fallback={<Loading/>}><Written onTheory={id => openTheory(id, '/written')} questionTopics={questionTopics} route={moduleRoutes.written} onAssessmentState={writtenAssessment}/></Suspense></section>}
