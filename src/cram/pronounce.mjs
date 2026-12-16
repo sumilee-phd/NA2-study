@@ -100,7 +100,7 @@ export function pronounce(text) {
     .replaceAll('Go-Back-N', '고 백 엔').replaceAll('3-way handshake', '쓰리 웨이 핸드셰이크')
     .replaceAll("Don't Fragment", '돈트 프래그먼트').replaceAll('1000BASE-', '천 베이스 ')
     .replaceAll(':q!', '콜론 큐 느낌표').replaceAll(':wq', '콜론 더블유 큐')
-    .replaceAll('100BASE-T', '백 베이스 티').replaceAll('10GBASE-', '텐 기가 베이스 ')
+    .replaceAll('100BASE-T', '백 베이스 티').replaceAll('10GBASE-', '십 기가 베이스 ')
     .replaceAll('Hyper-V', '하이퍼 브이').replaceAll('Router>', '라우터 오른쪽 꺾쇠')
     .replaceAll('/flushdns', '슬래시 플러시 디엔에스').replaceAll('/displaydns', '슬래시 디스플레이 디엔에스')
     .replaceAll(':10,20s/old/new/g', '콜론 십 쉼표 이십 에스 슬래시 올드 슬래시 뉴 슬래시 지')

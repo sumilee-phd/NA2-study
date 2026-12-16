@@ -45,6 +45,7 @@ test('명령어의 경로·기호와 대문자 옵션을 구별한다', () => {
   assert.equal(pronounce('rwxr-xr--'), '알 더블유 엑스 알 하이픈 엑스 알 하이픈 하이픈');
   assert.equal(pronounce(':q!'), '콜론 큐 느낌표');
   assert.equal(pronounce('1000BASE-SX'), '천 베이스 에스엑스');
+  assert.equal(pronounce('10GBASE-SR'), '십 기가 베이스 에스알');
 });
 
 test('T568B 여덟 가닥의 색과 순서를 구분한다', () => {
