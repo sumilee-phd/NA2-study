@@ -10,7 +10,7 @@ import { atTime, programFor, joinParts } from '../src/cram/program.mjs';
 function digest(b) { return createHash('sha256').update(b).digest('hex'); }
 const audio = file => readFileSync(new URL('../public/audio/'+file,import.meta.url));
 
-test('공개 MP3 3개가 최신 300문항 발음 및 파일 해시와 일치한다',()=>{
+test('공개 MP3 3개가 최신 문항 발음 및 파일 해시와 일치한다',()=>{
   const lines = cards.map(c=>[c.track,pronounce(c.question),'정답은, '+pronounce(c.answer)+'.',pronounce(c.note)]);
   assert.equal(digest(JSON.stringify(lines)),recordings.source);
   for (const deck of [cards,written,labs]) {
@@ -31,12 +31,13 @@ test('공개 MP3 3개가 최신 300문항 발음 및 파일 해시와 일치한�
   }
 });
 
-test('필기에서 실기로 전환하고 실기 63문항 전체를 탐색할 수 있다',()=>{
+test('필기에서 실기로 전환하고 실기 문항 전체를 탐색할 수 있다',()=>{
   const all = programFor(cards,false,true);
   const lab = programFor(labs,false,true);
-  assert.equal(lab.times.length,63);
-  assert.equal(atTime(all.times,all.times[237][0]).index,237);
-  assert.equal(atTime(lab.times,lab.duration-.1).index,62);
+  assert.equal(lab.times.length,106);
+  assert.equal(all.times.length,469);
+  assert.equal(atTime(all.times,all.times[written.length][0]).index,363);
+  assert.equal(atTime(lab.times,lab.duration-.1).index,105);
   assert.equal(atTime(lab.times,0).index,0);
   assert.equal(programFor([],true,true),null);
 });

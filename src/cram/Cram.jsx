@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
-import { written, labs, sections, subjectOptions, selectedCards, checkInput, wrap } from './deck.mjs';
+import { written, repeated, recentCards, labs, sections, subjectOptions, selectedCards, checkInput, wrap } from './deck.mjs';
 import { narrate, phaseLabels } from './narration.mjs';
 import RecordedAudio from './RecordedAudio.jsx';
 import { programFor } from './program.mjs';
@@ -26,10 +26,12 @@ function Sources({ card, close }) {
         {card.refs ? <ul>{card.refs.map(id => {
           const [year, round, q] = id.split('-');
           return <li key={id}>{year}년 {+round}회 {+q.slice(1)}번</li>;
-        })}</ul> : <p>응시자 복원 19회분 중 이 유형이 {card.times}개 회차에 등장했습니다.</p>}
+        })}</ul> : <p>{card.topic === '기타 주제' ? '응시자 복원 19회분에서 1~2개 회차에만 등장한 주제를 모았습니다.' : `응시자 복원 19회분 중 이 유형이 ${card.times}개 회차에 등장했습니다.`}</p>}
       </section>}
       <h3>필기 · 동일 문항의 출제 회차 수</h3>
-      <p>학습센터의 2021~2026년 기출 24회분에서 학습 제외 문항을 뺀 뒤 문제, 보기 구성, 정답이 같은 문항을 묶었습니다. 2021년은 선별 수록분입니다. 원문을 짧은 문답으로 바꿔 2회 이상 나온 {written.length}문항을 실었습니다.</p>
+      <p>학습센터의 2021~2026년 기출 24회분에서 학습 제외 문항을 뺀 뒤 문제, 보기 구성, 정답이 같은 문항을 묶었습니다. 2021년은 선별 수록분입니다. 원문을 짧은 문답으로 바꿔 2회 이상 나온 {repeated.length}문항을 실었습니다.</p>
+      <h3>필기 · 2026년 회차의 새 주제</h3>
+      <p>2026년 4회는 지문과 보기가 새로 쓰여 이전 회차와 같은 문항이 거의 없습니다. 그래서 2026년 1~4회에 한 번만 나온 문항의 주제를 사실 문답 {recentCards.length}문항으로 다시 써서 반복 출제 문항 뒤에 붙였습니다. 틀린 보기는 맞는 사실로 바꿔 넣었습니다.</p>
       <h3>실기 · 복원 자료의 유형별 회차 수</h3>
       <p>제93~111회 응시자 복원 자료로 만든 학습용 예시 {labs.length}개입니다. 같은 회차에 같은 유형이 여러 번 나와도 한 번만 셉니다. 유형별 횟수는 개별 문항의 출제 횟수나 공식 통계와 다릅니다.</p>
       <p>전체는 필기 다음 실기 순으로 반복합니다. 두 영역은 집계 기준이 달라 각각 빈도가 높은 순서로 정렬했습니다.</p>
@@ -117,6 +119,7 @@ const Queue = memo(function Queue({ track, filter, rows, index, saved, change, g
       <label><select aria-label="과목 또는 빈도 선택" value={filter} onChange={e => change(track,e.target.value)}>
         <option value="">전체 범위</option>
         {track === '필기' && <optgroup label="반복 출제"><option>4회 이상</option><option>3회 이상</option></optgroup>}
+        {track === '필기' && <optgroup label="새 주제"><option>2026년 4회</option><option>2026년 1~3회</option></optgroup>}
         {Object.entries(subjectOptions).filter(([area]) => !sections[track] || track === '전체' || track === area)
           .map(([area, items]) => <optgroup label={area} key={area}>{items.map(item => <option key={item}>{item}</option>)}</optgroup>)}
       </select><Icon name="down" size={15}/></label>
@@ -146,7 +149,7 @@ function Board({ card, saved, mark, explain, reveal, practice }) {
     <Circuit/><Circuit/>
     <div className="cr-meta">
       <button className="cr-count" onClick={explain} title="출제 빈도와 근거 보기">
-        <Icon name="chart" size={16}/>{card.refs ? card.times + '회 출제' : '유형 ' + card.times + '회'}<Icon name="info" size={14}/>
+        <Icon name="chart" size={16}/>{card.refs ? card.times + '회 출제' : card.topic === '기타 주제' ? '유형 1~2회' : '유형 ' + card.times + '회'}<Icon name="info" size={14}/>
       </button>
       <span>{card.track} <i/> {card.subject}</span>
       <button className="cr-mark" aria-label={saved ? '저장 해제' : '문항 저장'} title={saved ? '저장 해제' : '문항 저장'} aria-pressed={saved} onClick={mark}><Icon name="save" solid={saved} size={23}/></button>
