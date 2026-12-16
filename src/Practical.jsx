@@ -1,4 +1,6 @@
-import { PRACTICAL_AREAS, practicalSection } from './content/practical.mjs';
+import { PRACTICAL_AREAS, PRACTICE_APPS, SHORT_TYPING, practicalSection } from './content/practical.mjs';
+
+const HOME_APPS = [...PRACTICE_APPS.map(app => ({ ...app, area: '실습형' })), { id: 'short', area: '단답형/객관식', ...SHORT_TYPING }];
 import { PracticalFigures } from './PracticalFigures.jsx';
 
 function Title({ number, title, children }) {
@@ -23,6 +25,7 @@ function Home() {
         <div className="hub-practical-card-bottom"><span className="hub-availability">{area.status}</span><a className="hub-button" href={`#${area.path}`}>{area.action}<span aria-hidden="true">→</span></a></div>
       </article>)}
     </section>
+    <section className="hub-practical-apps" aria-labelledby="practical-apps-title"><h2 id="practical-apps-title">직접 입력하고 채점하는 연습기</h2><p>설정 창 조작과 명령·용어 입력을 시험처럼 직접 수행합니다. 각 연습기는 새 탭에서 열리고 기록은 그 연습기에 남습니다.</p><div className="hub-practical-apps-grid">{HOME_APPS.map(app => <a className="hub-practical-app" key={app.id} href={app.url} target="_blank" rel="noopener noreferrer"><span className="hub-practical-app-area">{app.area}</span><h3>{app.title}<span aria-hidden="true"> ↗</span><span className="hub-sr-only"> (새 탭)</span></h3><p>{app.description}</p><ul>{app.facts.map(fact => <li key={fact}>{fact}</li>)}</ul><span className="hub-practical-app-action">연습기 열기 <span aria-hidden="true">→</span></span></a>)}</div></section>
     <section className="hub-practical-next"><div><h2>케이블링 연습</h2><p>기존 핀별 복습, 배열 교정과 학습 기록을 그대로 이용하세요.</p></div><a className="hub-button primary" href="#/cabling">케이블링 연습 시작</a></section>
     <p className="hub-inline-note">이 학습센터는 시험 준비를 돕는 보조 도구입니다. 실제 시험의 출제 범위와 응시 안내는 해당 회차의 공식 공지를 확인하세요.</p>
   </>;
