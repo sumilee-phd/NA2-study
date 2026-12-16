@@ -12,7 +12,7 @@ export const PRACTICAL_AREAS = [
   { id: 'lab', number: '02', title: '실습형', subtitle: '라우터·Windows Server', path: '/practical/lab', status: '8개 과제 · 설정값 점검',
     description: '문제에 제시된 조건을 읽고 라우터와 Windows Server의 설정을 직접 수행하는 영역입니다.',
     subjects: ['IPv4·DHCP·DNS', '라우터 설정·저장'], action: '실습 자료 열기' },
-  { id: 'questions', number: '03', title: '단답형/객관식', subtitle: '용어 입력·조건에 맞는 보기 선택', path: '/practical/questions', status: '24문항 연습·오답 복습',
+  { id: 'questions', number: '03', title: '단답형/객관식', subtitle: '용어 입력·조건에 맞는 보기 선택', path: '/practical/questions', status: '24문항 연습·오답 복습·타자 연습기',
     description: '설명에 해당하는 용어를 짧게 쓰거나, 주어진 조건에 맞는 보기를 하나 또는 여러 개 고릅니다.',
     subjects: ['단답형', '단일 선택', '복수 선택'], action: '문제풀이 시작' },
 ];
@@ -38,6 +38,8 @@ export const PRACTICE_APPS = [
    문제풀이(단답형/객관식 24문항)와 기록이 섞이지 않도록 연습기 쪽 기록에만 남는다. 범주 값과 문항 수는 그 연습기의 js/bank.js와 같게 둔다. */
 export const SHORT_TYPING = {
   title: '단답형 타자 연습', url: 'https://sumilee-phd.github.io/NA2-short/', count: 87,
+  description: '실기 10~15번 단답형·선택형의 용어·명령·서브넷 계산을 타자 연습처럼 직접 입력하고 채점합니다. 따라 치기 → 보고 떠올리기 → 계산 연습 → 실전 세트 → 오답 노트 순서로 진행합니다.',
+  facts: ['8개 범주 · 93문항', '서브넷 계산 8개 유형', '6문항 · 15분 실전 세트', '암기 카드'],
   categories: [
     { id: 'proto', label: '프로토콜·기술 용어' },
     { id: 'sec', label: '보안·가상 사설망' },
