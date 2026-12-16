@@ -1,5 +1,6 @@
-import { memo, useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { written, labs, sections, subjectOptions, selectedCards, checkInput, wrap } from './deck.mjs';
+import { narrate, phaseLabels } from './narration.mjs';
 import { Icon, Circuit } from './Icons.jsx';
 import './cram.css';
 
@@ -159,7 +160,7 @@ function Board({ card, saved, mark, explain, reveal, practice }) {
   </div>;
 }
 
-export default function Cram({ standalone=false, initialTrack, auto=false }) {
+export default function Cram({ standalone=false, initialTrack, initialMode }) {
   const [track, setTrack] = useState(initialTrack === 'practical' ? '실기' : initialTrack === 'written' ? '필기' : '전체');
   const [filter, setFilter] = useState('');
   const [marks, setMarks] = useState(readMarks);
@@ -170,9 +171,18 @@ export default function Cram({ standalone=false, initialTrack, auto=false }) {
   const index = Math.min(pos, Math.max(0, rows.length-1));
   const card = rows[index];
   const [cycle, setCycle] = useState(0);
-  const [typing, setTyping] = useState(!auto);
+  const [playback, setPlayback] = useState(['play','voice'].includes(initialMode) ? initialMode : 'type');
+  const typing = playback === 'type';
+  const voice = playback === 'voice';
   const [focusNext, setFocusNext] = useState(false);
-  const [paused, setPaused] = useState(false);
+  // 링크로 들어온 경우 음성은 사용자가 시작 버튼을 눌러야 재생한다.
+  const [paused, setPaused] = useState(initialMode === 'voice');
+  const [rate, setRate] = useState(1);
+  const [includeNote, setIncludeNote] = useState(true);
+  const [think, setThink] = useState(false);
+  const [phase, setPhase] = useState('');
+  const [voiceError, setVoiceError] = useState('');
+  const position = useRef({});
   const [speed, setSpeed] = useState(10);
   const [elapsed, setElapsed] = useState(0);
   const [delay, setDelay] = useState(false);
@@ -193,8 +203,13 @@ export default function Cram({ standalone=false, initialTrack, auto=false }) {
     setTrack(name); setFilter(value); select(0);
   },[select]);
   function mode(type) {
-    if (!type && !typing) { setPaused(false); return; }
-    setTyping(type); setFocusNext(type); setPaused(false); setElapsed(0);
+    if (type === playback) {
+      if (typing) page.current.querySelector('.cr-field input')?.focus();
+      else setPaused(false);
+      return;
+    }
+    setPlayback(type); setFocusNext(type === 'type'); setPaused(false); setElapsed(0);
+    setVoiceError(''); setPhase(''); position.current = {};
   }
   function mark() {
     const updated = new Set(saved);
@@ -226,13 +241,35 @@ export default function Cram({ standalone=false, initialTrack, auto=false }) {
     return () => document.removeEventListener('fullscreenchange', change);
   }, []);
   useEffect(() => {
+    window.speechSynthesis?.getVoices();
+    const stop = () => { if (voice) setPaused(true); };
+    window.addEventListener('pagehide', stop);
+    return () => window.removeEventListener('pagehide', stop);
+  }, [voice]);
+  // 탭, 문항, 학습 범위가 바뀔 때 이전 음성을 먼저 정리한다.
+  useLayoutEffect(() => {
+    if (!voice) return;
+    if (position.current.cycle !== cycle || position.current.id !== card?.id) {
+      position.current = { id:card?.id, cycle };
+      setPhase(''); setVoiceError('');
+    }
     if (!run) return;
+    setVoiceError('');
+    return narrate({
+      card, rate, includeNote, think, from:position.current.phase,
+      onPhase(value) { position.current.phase = value; setPhase(value); },
+      onDone() { select(index+1); },
+      onError(message) { setPaused(true); setVoiceError(message); },
+    });
+  }, [voice, run, card, cycle, rate, includeNote, think, index, select]);
+  useEffect(() => {
+    if (!run || voice) return;
     const tick = setInterval(() => setElapsed(t => t+1),1000);
     return () => clearInterval(tick);
-  },[run, cycle, speed]);
+  },[run, voice, cycle, speed]);
   useEffect(() => {
-    if (run && elapsed >= speed) select(index+1);
-  },[elapsed,run,speed]);
+    if (run && !voice && elapsed >= speed) select(index+1);
+  },[elapsed,run,voice,speed,index,select]);
   useEffect(() => {
     function keys(e) {
       if (info || !card || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -249,7 +286,9 @@ export default function Cram({ standalone=false, initialTrack, auto=false }) {
     return () => window.removeEventListener('keydown',keys);
   });
   const center = standalone ? 'https://sumilee-phd.github.io/NA2-study/#/learn' : '#/learn';
-  const reveal = typing || !delay || elapsed >= 3;
+  const delayed = voice ? think : !typing && delay;
+  const reveal = !delayed || (voice ? ['answer','note','done'].includes(phase) : elapsed >= 3);
+  const voiceButton = !paused ? '일시정지' : voiceError ? '다시 시도' : phase ? '계속 듣기' : '음성 시작';
   return <div className={'cr-page' + (full ? ' cr-full':'')} ref={page}>
     <header className="cr-header"><div>
       <a className="cr-logo" href={center}><span>N<sub>2</sub></span>NA2 Study</a>
@@ -261,8 +300,9 @@ export default function Cram({ standalone=false, initialTrack, auto=false }) {
       <div className="cr-title"><h1><span>하루완성</span> 필실기 뽀개기</h1>
         <div className="cr-actions">
           <div className="cr-modes" role="group" aria-label="학습 방법">
-            <button aria-pressed={typing} onClick={() => mode(true)}><Icon name="keys" size={20}/>따라 치기</button>
-            <button aria-pressed={!typing} onClick={() => mode(false)}><Icon name="play" size={15}/>자동 재생</button>
+            <button aria-pressed={typing} onClick={() => mode('type')}><Icon name="keys" size={20}/>따라 치기</button>
+            <button aria-pressed={playback === 'play'} onClick={() => mode('play')}><Icon name="play" size={15}/>자동 재생</button>
+            <button aria-pressed={voice} onClick={() => mode('voice')}><Icon name="voice" size={19}/>음성 재생</button>
           </div>
           <button className="cr-full-btn" aria-pressed={full} onClick={toggleScreen} title={full ? '전체화면 종료' : '전체화면'} aria-label={full ? '전체화면 종료':'전체화면'}><Icon name={full ? 'shrink' : 'full'} size={22}/></button>
         </div>
@@ -272,6 +312,23 @@ export default function Cram({ standalone=false, initialTrack, auto=false }) {
           <Board card={card} explain={() => setInfo(true)} mark={mark} saved={saved.has(card.id)} reveal={reveal} practice={typing}/>
           <div className="cr-tools">
             {typing ? <Typing key={card.id + cycle} card={card} advance={() => select(index+1,true)} initialFocus={focusNext}/>
+              : voice ? <div className="cr-speech">
+                <div className="cr-voice-controls">
+                  <button className="cr-primary" onClick={() => setPaused(p => !p)}><Icon name={paused?'play':'pause'} size={16}/>{voiceButton}</button>
+                  <button className="cr-replay" title="이 문제 다시 듣기" aria-label="이 문제 다시 듣기" onClick={() => { select(index); setPaused(false); }}><Icon name="replay" size={20}/></button>
+                  <label className="cr-rate">속도<select aria-label="음성 속도" value={rate} onChange={e => setRate(+e.target.value)}>
+                    {[0.8,1,1.2,1.5].map(r => <option value={r} key={r}>{r}배</option>)}
+                  </select></label>
+                  <div className="cr-voice-options">
+                    <label><input type="checkbox" checked={think} onChange={e => setThink(e.target.checked)}/>3초 생각하기</label>
+                    <label><input type="checkbox" checked={includeNote} onChange={e => setIncludeNote(e.target.checked)}/>해설 듣기</label>
+                  </div>
+                </div>
+                <div role="status" className={'cr-voice-status'+(voiceError ? ' warn' : '')}><Icon name="voice" size={17}/>
+                  {voiceError || (paused ? (phase ? '일시정지 · 현재 문장부터 다시 듣습니다.' : '음성 시작을 누르면 문제와 정답을 이어서 읽습니다.') :
+                    phase === 'wait' && !think ? '정답 준비 중' : phaseLabels[phase])}
+                </div>
+              </div>
               : <div className="cr-player">
                 <button className="cr-primary" aria-label={paused ? '계속 재생':'일시정지'} onClick={() => setPaused(p => !p)}><Icon name={paused?'play':'pause'} size={16}/>{paused?'계속 재생':'일시정지'}</button>
                 <label className="cr-speed"><Icon name="time" size={18}/><select aria-label="문제당 재생 시간" value={speed} onChange={e => { setSpeed(+e.target.value); setElapsed(0); }}>
@@ -289,7 +346,7 @@ export default function Cram({ standalone=false, initialTrack, auto=false }) {
             </div>
           </div>
         </section> : <section className="cr-empty"><Icon name="save" size={34}/><h2>표시할 문항이 없습니다</h2><p>문항 오른쪽 위의 책갈피를 누르면 여기에 모입니다.</p><button className="cr-primary" onClick={() => scope('전체','')}>전체 문항 보기</button></section>}
-        {!full && <Queue track={track} filter={filter} rows={rows} index={index} saved={saved} change={scope} delayed={!typing && delay} go={go}/>}
+        {!full && <Queue track={track} filter={filter} rows={rows} index={index} saved={saved} change={scope} delayed={delayed} go={go}/>}
       </div>
       {localOnly && saved.size > 0 && <p className="cr-notice" role="status">저장소를 사용할 수 없어 책갈피는 현재 창에서만 유지됩니다.</p>}
     </div>

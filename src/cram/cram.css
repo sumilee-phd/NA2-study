@@ -93,6 +93,19 @@
 .cr-delay {cursor:pointer;min-height:44px}
 .cr-delay input {width:18px;height:18px;margin:0;accent-color:var(--green)}
 .cr-counter {margin-left:auto;color:var(--green);font-weight:600;font-size:14px}
+.cr-speech {min-width:0;min-height:104px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding-bottom:12px}
+.cr-voice-controls,.cr-voice-options,.cr-voice-controls label,.cr-voice-status {display:flex;align-items:center;gap:10px}
+.cr-voice-controls {flex-wrap:wrap;font-size:15px}
+.cr-voice-controls label {min-height:44px;gap:6px;cursor:pointer}
+.cr-voice-controls input {width:18px;height:18px;margin:0;accent-color:var(--green)}
+.cr-page .cr-replay,.cr-rate {border:1px solid var(--line);border-radius:8px}
+.cr-page .cr-replay {width:46px;min-height:46px}
+.cr-rate {padding:0 10px 0 12px;color:var(--muted)}
+.cr-rate select {height:44px;color:var(--ink);font-weight:600}
+.cr-voice-options {gap:16px;margin-left:auto}
+.cr-voice-status {color:var(--green);font-size:14px;gap:6px;line-height:1.5}
+.cr-voice-status.warn {color:#a33920}
+.cr-full .cr-speech {flex:1;min-height:0;padding:0}
 .cr-queue {border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;contain:size}
 .cr-queue header,.cr-filter {display:flex;align-items:center;justify-content:space-between}
 .cr-queue header {padding:24px 22px 16px;color:var(--muted);font-size:14px}
@@ -170,6 +183,8 @@ body:has(.cr-full){overflow:hidden}
   .cr-steps {gap:12px}
 }
 @media(max-width:899px) {
+  .cr-voice-controls {gap:8px}
+  .cr-page .cr-modes button {padding-inline:10px;gap:5px}
   .cr-layout {grid-template-columns:100%}
   .cr-stage {min-height:520px}
   .cr-queue {height:500px}
@@ -181,6 +196,10 @@ body:has(.cr-full){overflow:hidden}
   .cr-sublogo {display:none}
   .cr-full .cr-steps {margin-top:6px}
   .cr-prompt {padding:36px 5cqw}
+}
+@media(max-width:730px) {
+  .cr-title {flex-wrap:wrap}
+  .cr-page .cr-modes button {padding-inline:6px;font-size:14px}
 }
 @media(max-width:640px) {
   .cr-page{--pad:14px}
@@ -194,6 +213,15 @@ body:has(.cr-full){overflow:hidden}
   .cr-actions {justify-content:space-between}
   .cr-modes {flex:1;padding:3px}
   .cr-modes button {flex:1;padding:0 4px;gap:6px;font-size:14px}
+  .cr-page .cr-modes button {padding:0 2px;font-size:clamp(12px,3.5vw,14px);gap:4px;white-space:nowrap}
+  .cr-modes button svg {width:16px}
+  .cr-voice-controls {font-size:14px;justify-content:space-between;gap:0 6px}
+  .cr-voice-controls .cr-primary {min-width:104px}
+  .cr-rate {font-size:13px;padding:0 6px}
+  .cr-voice-options {width:100%;justify-content:center;margin:auto;gap:24px}
+  .cr-voice-status {font-size:12px;justify-content:center}
+  .cr-speech {gap:0}
+  .cr-full .cr-speech {padding-bottom:4px}
   .cr-page .cr-full-btn {width:52px;height:52px}
   .cr-stage {min-height:0}
   .cr-meta {gap:10px;padding:10px 12px 0}
@@ -230,6 +258,11 @@ body:has(.cr-full){overflow:hidden}
   .cr-full .cr-prompt {min-height:0}
   .cr-full .cr-answer {font-size:clamp(22px,min(12cqw,84cqw / var(--answer-units)),56px)}
 }
+@media(max-width:359px) {
+  .cr-modes button svg {display:none}
+  .cr-voice-controls .cr-primary {min-width:88px}
+  .cr-page .cr-rate {font-size:12px;padding-inline:4px}
+}
 @media(max-height:580px) and (orientation:landscape) {
   .cr-full .cr-title {padding:4px 14px;flex-direction:row;justify-content:flex-end}
   .cr-full .cr-title h1 {margin-right:auto;font-size:18px}
@@ -243,5 +276,15 @@ body:has(.cr-full){overflow:hidden}
   .cr-full .cr-pins i {height:14px}
   .cr-full .cr-tools {padding:6px 14px}
   .cr-full .cr-player {flex-wrap:nowrap}
+  .cr-full .cr-speech {gap:0}
+  .cr-full .cr-voice-controls {font-size:13px;gap:6px}
+  .cr-full .cr-voice-options {width:auto;margin:0 0 0 auto;gap:12px}
+  .cr-full .cr-voice-status {font-size:12px}
+  .cr-full .cr-voice-controls .cr-primary {min-height:44px;padding-inline:10px}
+  .cr-full .cr-voice-controls :is(.cr-replay,.cr-rate,select) {min-height:42px;height:42px}
   .cr-full .cr-steps {margin-top:0}
+}
+@media(max-height:580px) and (max-width:760px) and (orientation:landscape) {
+  .cr-full .cr-title h1 {display:none}
+  .cr-full .cr-title {justify-content:center}
 }

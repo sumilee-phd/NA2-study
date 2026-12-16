@@ -1,4 +1,6 @@
 const shapes = {
+  voice: <><path d="M3 9h4l5-5v16l-5-5H3Z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></>,
+  replay: <path d="M4 5v5h5M4 10a8 8 0 1 1 1 7"/>,
   keys: <><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/></>,
   play: <path d="M6 4 20 12 6 20Z" fill="currentColor"/>,
   pause: <path d="M8 5v14M16 5v14" strokeWidth="4"/>,

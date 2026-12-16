@@ -48,6 +48,7 @@ export default function OneDay({ track, topics, learning }) {
     <nav className="oneday-tracks" aria-label="하루 완성 코스 선택">{ONEDAY_TRACKS.map((item) => <a key={item.id} href={`#${item.path}`} className={current === item.id ? 'is-current' : ''} aria-current={current === item.id ? 'page' : undefined}>{item.label}</a>)}
       <a href={`#/learn/cram?track=${current}`}>필실기 뽀개기 · 빈도순 따라 치기</a>
       <a href={`#/learn/cram?track=${current}&mode=play`}>자동 재생</a>
+      <a href={`#/learn/cram?track=${current}&mode=voice`}>음성 재생</a>
     </nav>
     {current === 'written'
       ? <section className="oneday-intro" aria-label="필기 하루 코스 안내"><div className="oneday-facts"><div><span>2027 기준 학습 문항</span><b>{number(studyTotal)}</b></div><div><span>반복 출제 3회 이상</span><b>{ONEDAY.sets.repeat3.ids.length}</b></div><div><span>반복 출제 2회</span><b>{ONEDAY.sets.repeat2.ids.length}</b></div><div><span>합계 권장 시간</span><b className="is-text">{total}</b></div></div><p>반복 출제 세트는 수록 {ONEDAY.source.exams}회 기출 중 문제·보기·정답이 모두 같은 문항이 여러 회차에 나온 경우를 나온 회차 수로 나눈 것입니다. 같은 문제는 가장 최근 회차의 문항 하나만 넣고, 2027 기준 제외 문항과 마무리 실전 회차({finals}) 문항은 제외합니다. 진행 기록은 이 브라우저의 필기 문제풀이 기록에서 계산합니다.</p></section>
