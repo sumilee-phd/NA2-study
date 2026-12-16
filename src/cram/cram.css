@@ -105,6 +105,14 @@
 .cr-voice-options {gap:16px;margin-left:auto}
 .cr-voice-status {color:var(--green);font-size:14px;gap:6px;line-height:1.5}
 .cr-voice-status.warn {color:#a33920}
+.cr-audio-row {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cr-audio-row audio {display:none}
+.cr-audio-row .cr-voice-status {margin-right:auto}
+.cr-clock {font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-size:13px}
+.cr-page .cr-download {color:var(--green);font-size:14px;gap:4px;text-decoration:underline;text-underline-offset:3px}
+.cr-voice-options {gap:12px;font-size:14px}
+.cr-rate {white-space:nowrap}
+.cr-full .cr-voice-options {margin-inline:auto}
 .cr-full .cr-speech {flex:1;min-height:0;padding:0}
 .cr-queue {border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;contain:size}
 .cr-queue header,.cr-filter {display:flex;align-items:center;justify-content:space-between}
@@ -218,7 +226,13 @@ body:has(.cr-full){overflow:hidden}
   .cr-voice-controls {font-size:14px;justify-content:space-between;gap:0 6px}
   .cr-voice-controls .cr-primary {min-width:104px}
   .cr-rate {font-size:13px;padding:0 6px}
-  .cr-voice-options {width:100%;justify-content:center;margin:auto;gap:24px}
+  .cr-voice-options {width:100%;margin:auto;font-size:clamp(11px,3.35vw,14px);gap:8px;justify-content:space-between}
+  .cr-voice-options label {gap:4px}
+  .cr-voice-options input {width:16px;height:16px}
+  .cr-audio-row {justify-content:space-between;gap:0 8px}
+  .cr-audio-row .cr-voice-status {width:100%;margin:0}
+  .cr-audio-row .cr-clock {font-size:12px}
+  .cr-audio-row .cr-download {font-size:13px}
   .cr-voice-status {font-size:12px;justify-content:center}
   .cr-speech {gap:0}
   .cr-full .cr-speech {padding-bottom:4px}
@@ -278,7 +292,10 @@ body:has(.cr-full){overflow:hidden}
   .cr-full .cr-player {flex-wrap:nowrap}
   .cr-full .cr-speech {gap:0}
   .cr-full .cr-voice-controls {font-size:13px;gap:6px}
-  .cr-full .cr-voice-options {width:auto;margin:0 0 0 auto;gap:12px}
+  .cr-full .cr-voice-options {width:auto;margin:0 0 0 auto;gap:8px;font-size:12px}
+  .cr-full .cr-audio-row {gap:4px}
+  .cr-full .cr-audio-row .cr-voice-status {width:auto}
+  .cr-full .cr-audio-row .cr-download {min-height:26px}
   .cr-full .cr-voice-status {font-size:12px}
   .cr-full .cr-voice-controls .cr-primary {min-height:44px;padding-inline:10px}
   .cr-full .cr-voice-controls :is(.cr-replay,.cr-rate,select) {min-height:42px;height:42px}

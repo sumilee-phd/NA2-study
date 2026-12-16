@@ -13,10 +13,10 @@ function number(value) {
 }
 
 const words = {
-  Adaptive: '어댑티브', SYN: '신', ACK: '애크', FIN: '핀', RECEIVED: '리시브드',
+  Adaptive: '어댑티브', SYN: '에스와이엔', ACK: '에이씨케이', FIN: '에프아이엔', RECEIVED: '리시브드',
   ESTABLISHED: '이스태블리시드', LISTENING: '리스닝', LISTEN: '리슨',
   TCP: '티씨피', UDP: '유디피', IP: '아이피', ip: '아이피', OSI: '오에스아이',
-  IPv4: '아이피 버전 사', IPv6: '아이피 버전 육', ICMPv4: '아이씨엠피 버전 사',
+  IPv4: '아이피브이포', IPv6: '아이피브이식스', ICMPv4: '아이씨엠피 버전 사',
   ICMPv6: '아이씨엠피 버전 육', RIPv2: '립 버전 이', IPsec: '아이피섹',
   QoS: '큐오에스', IEEE: '아이트리플이', T568B: '티 오 육 팔 비', Mbps: '메가비피에스', ms: '밀리초',
   L2: '엘 투', L3: '엘 쓰리', POP3: '팝 쓰리', VLAN: '브이랜', LAN: '랜',
@@ -25,7 +25,7 @@ const words = {
   Linux: '리눅스', Windows: '윈도우', UNIX: '유닉스', Server: '서버', Shell: '셸',
   Router: '라우터', config: '컨피그', configure: '컨피겨', terminal: '터미널',
   enable: '이네이블', copy: '카피', show: '쇼', route: '라우트', address: '어드레스',
-  users: '유저스', version: '버전', pool: '풀', OFFICE: '오피스', network: '네트워크',
+  users: '유저스', version: '버전', pool: '풀', OFFICE: '대문자 오피스', network: '네트워크',
   secondary: '세컨더리', no: '노', shutdown: '셧다운', if: '아이에프',
   chmod: '씨에이치 모드', chown: '씨에이치 오운', chage: '씨에이치 에이지',
   netstat: '넷스탯', crontab: '크론탭', ipconfig: '아이피 컨피그', pathping: '패스핑',
@@ -67,15 +67,17 @@ const punctuation = {
 
 export function pronounce(text) {
   return String(text ?? '')
+    .replace(/\b(syn|ack|fin)\b|\b(syn|ack|fin)(?=_)/gi, flag => flag.toUpperCase())
+    .replace(/\bipv([46])\b/gi, 'IPv$1')
     .replaceAll('흰주 주 흰초 파 흰파 초 흰갈 갈', '흰 주황, 주황, 흰 초록, 파랑, 흰 파랑, 초록, 흰 갈색, 갈색')
     .replaceAll('Go-Back-N', '고 백 엔').replaceAll('3-way handshake', '쓰리 웨이 핸드셰이크')
     .replaceAll('100BASE-T', '백 베이스 티').replaceAll('10GBASE-', '텐 기가 베이스 ')
-    .replaceAll('Hyper-V', '하이퍼 브이').replaceAll('Router>', '라우터 꺾쇠')
+    .replaceAll('Hyper-V', '하이퍼 브이').replaceAll('Router>', '라우터 오른쪽 꺾쇠')
     .replaceAll('/flushdns', '슬래시 플러시 디엔에스').replaceAll('/displaydns', '슬래시 디스플레이 디엔에스')
     .replaceAll(':10,20s/old/new/g', '콜론 십 쉼표 이십 에스 슬래시 올드 슬래시 뉴 슬래시 지')
     .replaceAll('하이픈(-)', '하이픈').replaceAll('TTL=', '티티엘 값이 ')
     .replaceAll('6to4', '식스 투 포').replaceAll('3xx', '삼 엑스 엑스')
-    .replaceAll('10.0.0.1~126에서', '10.0.0.1부터 10.0.0.126까지의 범위에서')
+    .replaceAll('10.0.0.1~126에서 .1~.10을 빼면', '10.0.0.1부터 10.0.0.126까지에서, 마지막 옥텟이 일부터 십까지인 주소를 제외하면')
     .replaceAll('파이프 기호 |는', '파이프 기호는').replaceAll('-는 제거', '마이너스는 제거')
     .replaceAll(' − ', ' 빼기 ').replace(/(\d)~(?=\.?\d)/g, '$1에서 ')
     .replace(/((?:\d{1,3}\.){3}\d{1,3}) (?=\d{1,3}\.)/g, '$1, ')

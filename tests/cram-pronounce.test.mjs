@@ -20,8 +20,10 @@ test('음성 변환은 300문항의 질문, 정답, 해설 원문을 변경하�
 test('약어·단위와 TCP 상태를 구별한다', () => {
   assert.equal(pronounce('Adaptive ARQ'), '어댑티브 에이알큐');
   assert.equal(pronounce('TCP/IP'), '티씨피 슬래시 아이피');
-  assert.equal(pronounce('OSI IPv4 IPv6'), '오에스아이 아이피 버전 사 아이피 버전 육');
-  assert.equal(pronounce('SYN_RECEIVED'), '신 언더스코어 리시브드');
+  assert.equal(pronounce('OSI IPv4 IPv6'), '오에스아이 아이피브이포 아이피브이식스');
+  assert.equal(pronounce('SYN_RECEIVED'), '에스와이엔 언더스코어 리시브드');
+  assert.equal(pronounce('syn SYN+ACK FIN'), '에스와이엔 에스와이엔 플러스 에이씨케이 에프아이엔');
+  assert.equal(pronounce('IPv6는 ipv6를'), '아이피브이식스는 아이피브이식스를');
   assert.equal(pronounce('100 Mbps'), '100 메가비피에스');
   assert.equal(pronounce('7.085 ms'), '칠 점 영 팔 오 밀리초');
 });

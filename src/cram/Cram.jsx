@@ -1,6 +1,8 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { written, labs, sections, subjectOptions, selectedCards, checkInput, wrap } from './deck.mjs';
 import { narrate, phaseLabels } from './narration.mjs';
+import RecordedAudio from './RecordedAudio.jsx';
+import { programFor } from './program.mjs';
 import { Icon, Circuit } from './Icons.jsx';
 import './cram.css';
 
@@ -166,7 +168,8 @@ export default function Cram({ standalone=false, initialTrack, initialMode }) {
   const [marks, setMarks] = useState(readMarks);
   const [localOnly, setLocalOnly] = useState(marks === null);
   const saved = useMemo(() => marks ?? new Set(), [marks]);
-  const rows = useMemo(() => selectedCards(track,filter,saved),[track,filter,saved]);
+  const savedRows = track === '저장' ? saved : null;
+  const rows = useMemo(() => selectedCards(track,filter,savedRows),[track,filter,savedRows]);
   const [pos, setPos] = useState(0);
   const index = Math.min(pos, Math.max(0, rows.length-1));
   const card = rows[index];
@@ -180,6 +183,9 @@ export default function Cram({ standalone=false, initialTrack, initialMode }) {
   const [rate, setRate] = useState(1);
   const [includeNote, setIncludeNote] = useState(true);
   const [think, setThink] = useState(false);
+  const [continuous, setContinuous] = useState(!standalone || navigator.onLine);
+  const recorded = voice && continuous;
+  const program = useMemo(() => recorded ? programFor(rows,think,includeNote) : null,[rows,recorded,think,includeNote]);
   const [phase, setPhase] = useState('');
   const [voiceError, setVoiceError] = useState('');
   const position = useRef({});
@@ -190,7 +196,7 @@ export default function Cram({ standalone=false, initialTrack, initialMode }) {
   const [full, setFull] = useState(false);
   const page = useRef(null);
   const run = !!card && !typing && !paused && !info;
-  useScreenLock(run);
+  useScreenLock(run && !recorded);
   const select = useCallback((i, focus=false) => {
     setPos(wrap(i,rows.length)); setFocusNext(focus);
     setElapsed(0); setCycle(n => n+1);
@@ -242,13 +248,13 @@ export default function Cram({ standalone=false, initialTrack, initialMode }) {
   }, []);
   useEffect(() => {
     window.speechSynthesis?.getVoices();
-    const stop = () => { if (voice) setPaused(true); };
+    const stop = () => { if (voice && !recorded) setPaused(true); };
     window.addEventListener('pagehide', stop);
     return () => window.removeEventListener('pagehide', stop);
-  }, [voice]);
+  }, [voice,recorded]);
   // 탭, 문항, 학습 범위가 바뀔 때 이전 음성을 먼저 정리한다.
   useLayoutEffect(() => {
-    if (!voice) return;
+    if (!voice || recorded) return;
     if (position.current.cycle !== cycle || position.current.id !== card?.id) {
       position.current = { id:card?.id, cycle };
       setPhase(''); setVoiceError('');
@@ -261,7 +267,7 @@ export default function Cram({ standalone=false, initialTrack, initialMode }) {
       onDone() { select(index+1); },
       onError(message) { setPaused(true); setVoiceError(message); },
     });
-  }, [voice, run, card, cycle, rate, includeNote, think, index, select]);
+  }, [voice, recorded, run, card, cycle, rate, includeNote, think, index, select]);
   useEffect(() => {
     if (!run || voice) return;
     const tick = setInterval(() => setElapsed(t => t+1),1000);
@@ -320,14 +326,20 @@ export default function Cram({ standalone=false, initialTrack, initialMode }) {
                     {[0.8,1,1.2,1.5].map(r => <option value={r} key={r}>{r}배</option>)}
                   </select></label>
                   <div className="cr-voice-options">
+                    <label><input type="checkbox" checked={continuous} onChange={e=>{
+                      setContinuous(e.target.checked); setPhase(''); setVoiceError(''); position.current={};
+                    }}/>화면 꺼도 듣기</label>
                     <label><input type="checkbox" checked={think} onChange={e => setThink(e.target.checked)}/>3초 생각하기</label>
                     <label><input type="checkbox" checked={includeNote} onChange={e => setIncludeNote(e.target.checked)}/>해설 듣기</label>
                   </div>
                 </div>
-                <div role="status" className={'cr-voice-status'+(voiceError ? ' warn' : '')}><Icon name="voice" size={17}/>
+                {recorded ? <RecordedAudio program={program} index={index} cycle={cycle} rate={rate} run={run}
+                  setPaused={setPaused} setPos={setPos} setPhase={setPhase} phase={phase} error={voiceError}
+                  setError={setVoiceError} select={select} standalone={standalone}/>
+                : <div role="status" className={'cr-voice-status'+(voiceError ? ' warn' : '')}><Icon name="voice" size={17}/>
                   {voiceError || (paused ? (phase ? '일시정지 · 현재 문장부터 다시 듣습니다.' : '음성 시작을 누르면 문제와 정답을 이어서 읽습니다.') :
                     phase === 'wait' && !think ? '정답 준비 중' : phaseLabels[phase])}
-                </div>
+                </div>}
               </div>
               : <div className="cr-player">
                 <button className="cr-primary" aria-label={paused ? '계속 재생':'일시정지'} onClick={() => setPaused(p => !p)}><Icon name={paused?'play':'pause'} size={16}/>{paused?'계속 재생':'일시정지'}</button>
